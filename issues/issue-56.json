@@ -1,0 +1,440 @@
+{
+ "issue": 56,
+ "date": "23 Nov 2026",
+ "checked": "23 Nov 2026",
+ "blurb": "Every repo and skill from the 23 November issue that I could source, with what each does and the setup steps from its own README.",
+ "intro": "Issue #56 had five repos and four skills, and this page covers eight of them. If you write with AI, start with humanizer: it installs with one command and cleans up drafts before anyone reads them. Developers with a slow Python or Node app should try fast-anything, and anyone with a spare Android phone can turn it into a desk panel with PhoneBox.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "fast-anything",
+   "repo": "github.com/EL4CTEO/fast-anything",
+   "stars": "2.5k",
+   "level": "Intermediate",
+   "cost": "Free (MIT)",
+   "works_with": "Claude Code, Codex, Cursor, or any command that reads a prompt on stdin",
+   "short": "Finds the few slow functions in your app, has your coding agent port only those to Rust, and checks the results match before swapping them in.",
+   "what": "fast-anything profiles your app and ranks functions by time and by how easy they are to port. It records up to 500 real calls to a function, has your coding agent write a one-function Rust crate, then replays every recorded call plus extra edge cases. The Rust version is only switched on when every case matches, and one command switches it back off.",
+   "who": "Developers with a Python, Node, TypeScript, Ruby, Java, Kotlin, Go, PHP, C, C++, C# or R app where a few functions take most of the time. It ports top-level, deterministic functions that take plain data, and `scan` tells you why anything else can't move yet.",
+   "needs": [
+    "The Rust toolchain (rustup), since ports are compiled with it",
+    "npm or cargo to install it",
+    "A supported runtime, for example Python 3.10+, Node 22+, Ruby 3.3+, Java 22+, Go 1.22+, PHP 8.1+, .NET 8+ or R 4.0+",
+    "A coding agent such as Claude Code or Codex, or you can hand the generated `TASK.md` to any tool"
+   ],
+   "steps": [
+    {
+     "title": "Install it",
+     "text": "Use npm, or cargo as the README's alternative.",
+     "code": "npm i -g @el4cteo/fast-anything      # or: cargo install fast-anything"
+    },
+    {
+     "title": "Check your setup",
+     "text": "Run the `doctor` command. It checks Rust, your runtimes and your agents."
+    },
+    {
+     "title": "Run the whole loop",
+     "text": "Put your app's normal start command after `--`. This scans, ports, verifies and enables in one go.",
+     "code": "fast-anything go --agent claude -- python app.py"
+    },
+    {
+     "title": "Or go step by step",
+     "text": "Use `scan -- <cmd>`, then `port [id]`, `verify`, `enable` and `bench`. `report` makes a markdown and SVG card for your pull request."
+    },
+    {
+     "title": "Use it from your agent (optional)",
+     "text": "There is a Claude Code plugin, and an MCP server built into the binary for other agents.",
+     "code": "claude mcp add fast-anything -- fast-anything mcp"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal, in your project",
+    "text": "Run `fast-anything go --agent claude -- python app.py`, then `bench` to time the original against the Rust version."
+   },
+   "watch": [
+    "`--agent` hands each port to your coding agent, which writes Rust in your project.",
+    "Ports are built into a shared `.fast/target` folder. The README says you can delete it whenever you like.",
+    "`enable` adds one marked block to your code. `disable` removes it byte for byte, and `FAST_ANYTHING_DISABLE=1` runs the original at any time.",
+    "A port that is correct but slower per call than the original is not enabled.",
+    "With Intel oneAPI on Windows, run it from a shell where `setvars.bat` ran. SYCL kernels are not ported."
+   ],
+   "sources": [
+    "https://github.com/EL4CTEO/fast-anything",
+    "https://raw.githubusercontent.com/EL4CTEO/fast-anything/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "MR Office",
+   "repo": "github.com/XinaTian/MROffice",
+   "stars": "2.6k",
+   "level": "Intermediate",
+   "cost": "Open-source editors under AGPL-3.0. The hosted embed has a free plan of 1,000 sessions a month on localhost and 100 on your own domains, up to 2 apps. The desktop app is free.",
+   "works_with": "Any AI app that connects to MCP servers",
+   "short": "Browser editors for documents, spreadsheets, slides, PDF, handwriting and code, with an MCP server so AI apps can edit your files.",
+   "what": "This repo publishes the source of the six MR Office editors: documents, spreadsheets, presentations, PDF, handwriting and code. You can run them yourself, embed them in a web app through the hosted service, or let an AI app open, read, edit and export documents through the MR Office MCP server. Word, Excel and PowerPoint files are handled by the hosted embed and the free desktop app, and are left out of the open-source editors.",
+   "who": "Developers who want an office editor inside their own web app, and people who want their AI app to work on real documents. If you only want to edit a .docx, the free desktop app is the simpler route.",
+   "needs": [
+    "Node.js and npm to build the editors",
+    "An MR Office account for the MCP server and the hosted embed"
+   ],
+   "steps": [
+    {
+     "title": "Connect the MCP server",
+     "text": "Add the hosted endpoint `https://mcp.mroffice.ai/mcp` to your AI app and sign in with your MR Office account. No key is needed. Or run it on your own computer:",
+     "code": "npx -y mroffice-mcp"
+    },
+    {
+     "title": "Or run the editors yourself",
+     "text": "From a clone of the repo. The playground opens at http://localhost:5178.",
+     "code": "npm install\nnpm run fonts     # the open substitutes for Office's fonts\nnpm run build\nnpm run preview   # http://localhost:5178"
+    },
+    {
+     "title": "Start the desktop shell (optional)",
+     "text": "After `npm run build`. Without the free MR Office component from Releases, it opens only the open-source formats.",
+     "code": "npm run desktop"
+    },
+    {
+     "title": "Embed in your web app (optional)",
+     "text": "Run this in your project folder. It writes the app's keys to `.env.local` or `.env`. Your server then mints a session token with `createSessionToken` and your page calls `open()`.",
+     "code": "npx mroffice-embed init"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your AI app, with the MCP server connected",
+    "text": "Ask it to open, read, edit or export a document in the MR Office editor."
+   },
+   "watch": [
+    "The open-source editors save their own formats (.mrdoc, .mrsheet, .mrslides, .mrink) and open CSV, HTML, Markdown and PDF. .docx, .xlsx and .pptx need the hosted embed or the desktop app.",
+    "Spreadsheet formulas with functions such as SUM or VLOOKUP are kept as written and only calculated in the desktop app. Charts and SmartArt editing are desktop-only too.",
+    "The hosted MCP server and embed run on MR Office's service and need you to sign in with an MR Office account.",
+    "If you modify the editors and offer them over a network, the AGPL requires you to share the full source and keep the MR Office attribution.",
+    "The desktop app's MR Office component is compiled and not open source."
+   ],
+   "sources": [
+    "https://github.com/XinaTian/MROffice",
+    "https://raw.githubusercontent.com/XinaTian/MROffice/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "PhoneBox",
+   "repo": "github.com/ersinkoc/phonebox",
+   "stars": "5.2k",
+   "level": "Beginner",
+   "cost": "Free (MIT)",
+   "works_with": "Windows, Linux and macOS, with Android 5+ phones. Shows Claude Code, Codex and OpenCode sessions.",
+   "short": "Turns an old Android phone into a desk panel for your computer: PC stats, AI coding sessions, music and touch controls over USB or Wi-Fi.",
+   "what": "PhoneBox pairs a full-screen Android app with a small desktop agent. You build the panel in a browser editor with 130 widgets and 30 templates. It can show CPU, GPU and network stats, your AI coding quotas and live sessions, media controls, shortcuts and Home Assistant controls, and you can answer Claude Code, Codex or OpenCode permission prompts from the phone.",
+   "who": "Anyone with a spare Android phone who wants a second screen for system stats or their coding agent. There is no iOS version, and the phone app comes only from the repo's releases.",
+   "needs": [
+    "An Android 5+ phone (Android 6 or later recommended)",
+    "A Windows 10/11 x64, Linux or macOS computer",
+    "For USB: a data cable and USB debugging on. Wi-Fi pairing needs neither."
+   ],
+   "steps": [
+    {
+     "title": "Install the desktop agent on Windows",
+     "text": "Paste into a normal PowerShell window.",
+     "code": "irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex"
+    },
+    {
+     "title": "Or on Linux or macOS",
+     "text": "Run it as your own user.",
+     "code": "curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash"
+    },
+    {
+     "title": "Connect the phone",
+     "text": "Over USB, turn on Developer options and USB debugging, plug in and accept the prompt, and setup can install the app. For Wi-Fi only, install the APK from the latest release, turn on Wi-Fi in the settings page, then choose Pair a phone over Wi-Fi and scan the QR code."
+    },
+    {
+     "title": "Build your panel",
+     "text": "Open http://127.0.0.1:8765, pick a template under Pages, drag and resize widgets, then click Save."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "The settings page at http://127.0.0.1:8765",
+    "text": "Start from the AI quotas or Sessions template and use Live preview to see it with live data."
+   },
+   "watch": [
+    "Both setup commands pipe a script from the internet straight into your shell. Read setup.ps1 or setup.sh first; the README links both.",
+    "The Windows agent is unsigned for now, so SmartScreen or antivirus may warn or block it.",
+    "Only authorise USB debugging on computers you trust.",
+    "PhoneBox has no telemetry or accounts, but optional widgets contact outside services for weather, quotas and GitHub, and the agent checks GitHub for updates. PRIVACY.md lists every connection.",
+    "Community add-ons run with your own rights on the computer and can change PhoneBox settings. Read what one does before installing it."
+   ],
+   "sources": [
+    "https://github.com/ersinkoc/phonebox",
+    "https://raw.githubusercontent.com/ersinkoc/phonebox/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Worker 755",
+   "repo": "github.com/gulivan/worker755",
+   "stars": "176",
+   "level": "Beginner",
+   "cost": "Free to self-host (MIT). With your own API key you pay your provider; the README says a full shift on Claude Haiku costs a few cents at most. Hosted shifts on worker755.com use credit with top-ups from $10 to $200.",
+   "works_with": "OpenRouter or Vercel AI Gateway keys, Anthropic keys, local models through Ollama, llama.cpp or vLLM",
+   "short": "A browser game where an AI agent thinks you are its subagent. You follow its orders in a terminal on a 90-second clock.",
+   "what": "In Worker 755 a real LLM plays an orchestrator with a task queue and a tool that spawns a subagent, and the subagent is you. Its instructions land in your terminal, you carry them out or not, and it checks your work, sends corrections and writes your performance review. Meanwhile Dan, the user who hired the agent, has family photos and a signed NDA one `rm` away.",
+   "who": "Anyone who builds with agents and wants to see what being the subagent feels like. It is a game, so skip it if you want a work tool.",
+   "needs": [
+    "Node 24 or newer to run it yourself",
+    "An API key from OpenRouter, Vercel AI Gateway or Anthropic, or a local model server. The offline mock needs none."
+   ],
+   "steps": [
+    {
+     "title": "Install and start it",
+     "text": "From a clone of the repo. The game opens at http://127.0.0.1:8755.",
+     "code": "npm run setup          # install server and web dependencies\nnpm run build          # build the web app into web/dist\nnpm start              # http://127.0.0.1:8755"
+    },
+    {
+     "title": "Pick a manager",
+     "text": "On the start screen, bring your own key and pick a model. With no key configured on the server, every player brings their own."
+    },
+    {
+     "title": "Or play offline",
+     "text": "A scripted manager with no network.",
+     "code": "npm run mock"
+    },
+    {
+     "title": "Or use a local model",
+     "text": "Point it at an OpenAI-compatible server and pick Local under Your API key. Choose a model that supports tool calls.",
+     "code": "ollama pull qwen3:8b\nLOCAL_LLM_URL=http://127.0.0.1:11434/v1 npm start"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "The start screen",
+    "text": "Start a shift in a fresh sandbox with No command hints on, so the manager only says what the result must be."
+   },
+   "watch": [
+    "Your API key is sent to the game server when a shift starts. The README says it is kept in that shift's memory and never logged or stored, and your browser keeps it only if you tick Remember on this device.",
+    "There is a Claude Code mode that runs the manager on your Claude subscription. The README marks it at your own risk, since Anthropic's terms may not allow it and your account could be limited.",
+    "Small local models give up or loop more often.",
+    "If you host it, read the HTTPS and proxy notes in the README first."
+   ],
+   "sources": [
+    "https://github.com/gulivan/worker755",
+    "https://raw.githubusercontent.com/gulivan/worker755/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "AutoClip",
+   "repo": "github.com/zhouxiaoka/autoclip",
+   "stars": "14k",
+   "level": "Beginner",
+   "cost": "The software is free (MIT). Cloud models, transcription and AI images bill through the provider you choose. Local models through Ollama or LM Studio need no cloud key.",
+   "works_with": "Desktop app, Docker, or CLI and MCP for agents such as OpenCode",
+   "short": "Cuts podcasts, interviews and courses into short clips with subtitles, a cover and post text for TikTok, Reels, Shorts and more.",
+   "what": "AutoClip takes a link or a video, ranks candidate clips and renders up to 10 per platform, each with a cover, title, description, hashtags and a ZIP publish kit. Framing follows the speaker. Cutting and rendering run on your computer, and you choose the model that does the analysis.",
+   "who": "People who turn long talks, podcasts or courses into short videos. It works best on speech; the README says screen recordings with little talking need image recognition turned on and a closer check.",
+   "needs": [
+    "For the desktop app: macOS on Apple Silicon or Windows 10/11 x64. Python and FFmpeg are bundled.",
+    "For Docker: Docker and Compose v2",
+    "For the CLI or MCP: Python 3.10+ (3.11 recommended) with FFmpeg and FFprobe on PATH",
+    "An API key for a cloud model, or a local model in Ollama or LM Studio"
+   ],
+   "steps": [
+    {
+     "title": "Install the desktop app",
+     "text": "Download the `.dmg` (macOS Apple Silicon) or `-setup.exe` (Windows) from the latest release on GitHub."
+    },
+    {
+     "title": "Set up a model",
+     "text": "In Settings, choose a provider, enter its API key, pick an analysis model, test the connection and save. For a local model, start Ollama or LM Studio and load a model first."
+    },
+    {
+     "title": "Try the example first",
+     "text": "On an empty home screen, click the example project button. It needs no API key. Then paste your own interview or podcast."
+    },
+    {
+     "title": "Or run it with Docker",
+     "text": "The web UI opens at http://localhost:3000.",
+     "code": "git clone https://github.com/zhouxiaoka/autoclip.git\ncd autoclip\ncp env.example .env\nmkdir -p data logs uploads\ndocker compose up -d --build"
+    },
+    {
+     "title": "Or use it from your agent",
+     "text": "The README's one-line install for the MCP server and the agent skill.",
+     "code": "uvx autoclip-mcp\nnpx skills add zhouxiaoka/autoclip"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal, with the CLI installed",
+    "text": "Run `autoclip produce talk.mp4 --srt talk.srt --platform douyin --portrait-style podcast --json`, then `autoclip outputs PROJECT_ID --export-kits` with the project ID it returns."
+   },
+   "watch": [
+    "Cloud analysis sends captions and post text to your provider, image features send sample frames, and cloud transcription uploads the audio. Local models and local transcription keep it on your machine.",
+    "Anonymous stats and error reports can be turned off in Settings.",
+    "The desktop installers are unsigned, so SmartScreen, antivirus or macOS Gatekeeper may warn. The README says each release ships a `build-provenance.json` to check SHA-256 hashes.",
+    "A branded outro is added to clips by default. You can switch it off in Settings.",
+    "There is no Intel Mac desktop build; use Docker or the CLI there."
+   ],
+   "sources": [
+    "https://github.com/zhouxiaoka/autoclip",
+    "https://raw.githubusercontent.com/zhouxiaoka/autoclip/HEAD/README.md",
+    "https://raw.githubusercontent.com/zhouxiaoka/autoclip/HEAD/README-EN.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "humanizer",
+   "repo": "github.com/blader/humanizer",
+   "stars": "71.3k",
+   "level": "Beginner",
+   "cost": "Free (MIT)",
+   "works_with": "Claude Code, Codex, pi, Claude.ai, Gemini CLI, GitHub Copilot, Windsurf and other agents the Skills CLI supports",
+   "short": "Rewrites AI-sounding text so it reads like a person wrote it, and keeps every claim the original made.",
+   "what": "This AI skill is built on Wikipedia's Signs of AI writing guide and checks text for 26 patterns, such as not-X-but-Y contrasts, one-line closers, forced triads and dashes everywhere. It marks the tells, drafts a rewrite, checks the draft against the original claims and returns the final version. Give it a sample of your own writing and it matches your rhythm, word choice and punctuation.",
+   "who": "Anyone who edits AI drafts before other people read them: posts, docs, emails. The README says it edits for human readers and does not try to get past AI detectors, which still flag most of its output.",
+   "needs": [
+    "A coding agent or AI app that supports skills",
+    "Node.js for the `npx skills` installs"
+   ],
+   "steps": [
+    {
+     "title": "Install in Claude Code",
+     "text": "The plugin needs Claude Code 2.1.142 or newer.",
+     "code": "/plugin marketplace add blader/humanizer\n/plugin install humanizer@humanizer"
+    },
+    {
+     "title": "Install in Codex",
+     "code": "npx skills add blader/humanizer --global --agent codex"
+    },
+    {
+     "title": "Install for other agents",
+     "text": "This covers every agent the Skills CLI supports. Leave out `--global` to install it only in the current project.",
+     "code": "npx skills add blader/humanizer --global --agent '*'"
+    },
+    {
+     "title": "Run it",
+     "text": "Type `/humanizer` and paste your text, or ask in plain language. To edit a file, give it the path."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Ask: \"Humanize the prose in docs/launch-post.md\". For your own voice, paste 2 or 3 paragraphs of your writing first as a sample."
+   },
+   "watch": [
+    "In file mode it edits the file in place, but changes prose only. Code, data, frontmatter and link targets stay as they are.",
+    "Casual text like chat messages and rants is left alone unless two unrelated tells show up together.",
+    "On Claude.ai and Claude Desktop you install it by uploading the repo ZIP as a skill in Settings."
+   ],
+   "sources": [
+    "https://github.com/blader/humanizer",
+    "https://raw.githubusercontent.com/blader/humanizer/main/SKILL.md",
+    "https://raw.githubusercontent.com/blader/humanizer/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "turn-into-app",
+   "repo": "github.com/BuilderIO/skills",
+   "stars": "4.7k",
+   "level": "Intermediate",
+   "cost": "Not stated in the README. Hosting with Builder uses a free Builder account.",
+   "works_with": "Claude Code, Codex, Cursor and other coding agents. Claude and ChatGPT on the web hand off to Builder.",
+   "short": "Turns a workflow you already run in a thread, skill, spreadsheet or AI project into a visual app with an agent built in.",
+   "what": "This AI skill reads your source, writes a short brief and designs the app around the object you work on, such as a queue, a board or a workbench, with realistic sample data. It scaffolds a real Agent-Native app, wires buttons on each object to the in-app agent, and reviews its own screenshots in light and dark at desktop and phone sizes. A run aims for about 45 minutes.",
+   "who": "People with a repeatable job, such as a weekly spreadsheet model or a triage routine, who want it as a proper app. If your workflow only needs guidance and existing actions, the README points to a skill instead.",
+   "needs": [
+    "Node.js 22.22.0 or newer with npm and npx, plus pnpm, for building locally",
+    "A coding agent with a terminal and a project folder, or a free Builder account for hosting"
+   ],
+   "steps": [
+    {
+     "title": "Install the skill",
+     "code": "npx @agent-native/skills@latest add --skill turn-into-app"
+    },
+    {
+     "title": "Or install all Builder skills in Claude Code",
+     "code": "/plugin marketplace add BuilderIO/skills\n/plugin install builder-skills@builder-skills"
+    },
+    {
+     "title": "Run it on a source",
+     "text": "Use `/turn-into-app` at the end of a thread, `/turn-into-app /some-skill` to package a skill, or point it at a spreadsheet or a project export."
+    },
+    {
+     "title": "Choose where it runs",
+     "text": "After it shows the plan, it asks once whether to run the app on your machine or host it with Builder."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Run `/turn-into-app ./forecast.xlsx` to turn a spreadsheet into a workbench."
+   },
+   "watch": [
+    "It installs packages and scaffolds a new app with `npx @agent-native/core@latest create`, so it runs commands and starts a dev server on your machine.",
+    "It only reads a Google Sheet through an authenticated connection. Otherwise it asks you for an export.",
+    "Sending, publishing or writing back to a source goes behind a review screen that shows the exact change.",
+    "It deploys only when you ask or when a provider is already set up."
+   ],
+   "sources": [
+    "https://github.com/BuilderIO/skills/tree/main/plugins/turn-into-app/skills/turn-into-app",
+    "https://raw.githubusercontent.com/BuilderIO/skills/main/plugins/turn-into-app/skills/turn-into-app/SKILL.md",
+    "https://raw.githubusercontent.com/BuilderIO/skills/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "nl-tax-vat-return",
+   "repo": "github.com/cyanxxy/nl-tax-agent-skills",
+   "stars": "11",
+   "level": "Intermediate",
+   "cost": "Free (Apache 2.0)",
+   "works_with": "Claude, Claude Code, Codex, Antigravity, Cursor, GitHub Copilot and OpenCode",
+   "short": "For Dutch ZZP'ers and sole traders: turns your sales and purchase invoices into a draft btw-aangifte to enter by hand.",
+   "what": "This AI skill prepares a draft VAT return workpack for one 2025 or 2026 period. It reconciles sales and purchase invoices, output VAT and voorbelasting, reverse charge, KOR, private use and EU sales into the aangifte rubrieken, with every value traced to a document or your chat. It never logs in to Mijn Belastingdienst; you enter and submit the figures yourself.",
+   "who": "Freelancers and eenmanszaak owners in the Netherlands who file their own VAT. It is a preparation aid, not tax advice, and partnerships, BVs and DGA profit are out of scope.",
+   "needs": [
+    "Your sales and purchase invoices or ledgers for the period",
+    "The filing period the Belastingdienst assigned you (a quarter, month or year)",
+    "Node.js 22.20+ if you install with the `skills` CLI"
+   ],
+   "steps": [
+    {
+     "title": "Install in Claude Code",
+     "text": "Install the whole plugin. This skill reads shared files from sibling folders and will not work alone.",
+     "code": "/plugin marketplace add cyanxxy/nl-tax-agent-skills\n/plugin install nl-tax-agent-skills@nl-tax-agent-skills-marketplace"
+    },
+    {
+     "title": "Or in Codex",
+     "text": "Then start a new session.",
+     "code": "codex plugin marketplace add cyanxxy/nl-tax-agent-skills --ref main\ncodex plugin add nl-tax-agent-skills@nl-tax-agent-skills-local"
+    },
+    {
+     "title": "Or in other agents",
+     "code": "npx skills add cyanxxy/nl-tax-agent-skills --skill '*'"
+    },
+    {
+     "title": "Start a return",
+     "text": "Ask in plain Dutch or English and attach your ledgers. It confirms the year and period, then asks only for what is missing."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your AI app or coding agent",
+    "text": "Ask: \"Prepare a draft btw-aangifte for Q3 2026 from my sales and purchase ledgers.\""
+   },
+   "watch": [
+    "The VAT workflow is a draft preview: its sources still await human tax review, so it is never labelled filing-ready.",
+    "It writes nothing to disk until you agree, then keeps one Markdown workpack per period in `workspace/`.",
+    "It never asks for BSN, IBAN, DigiD or customer VAT IDs, and it never opens or operates Mijn Belastingdienst.",
+    "Your AI host still processes your chat and documents under its own data terms."
+   ],
+   "sources": [
+    "https://github.com/cyanxxy/nl-tax-agent-skills/tree/main/plugins/nl-tax-agent-skills/skills/nl-tax-vat-return",
+    "https://raw.githubusercontent.com/cyanxxy/nl-tax-agent-skills/main/plugins/nl-tax-agent-skills/skills/nl-tax-vat-return/SKILL.md",
+    "https://raw.githubusercontent.com/cyanxxy/nl-tax-agent-skills/HEAD/README.md"
+   ]
+  }
+ ]
+}
