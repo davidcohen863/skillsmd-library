@@ -1,0 +1,273 @@
+{
+ "issue": 57,
+ "date": "24 Nov 2026",
+ "checked": "24 Nov 2026",
+ "blurb": "Every repo from the 24 November issue that I could source, with what each does and the setup steps from its own README.",
+ "intro": "Issue #57 had six repos, and this page covers five of them. Most of this batch runs AI on your own machine. If you have a decent GPU, try Linger for a local personal agent; if you make videos, NeonClipping turns long streams into vertical clips without uploading anything.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "Linger",
+   "repo": "github.com/simplexai-labs/linger",
+   "stars": "4.3k",
+   "level": "Intermediate",
+   "cost": "Open source under the Linger Open Source License, based on Apache 2.0 with extra conditions. Local inference has no token fees.",
+   "works_with": "macOS (Apple silicon), Windows x64 and Linux x64. It can also run Claude Code, Codex or Pi as its runtime.",
+   "short": "A personal agent that runs a local model on your own Mac or PC, remembers your mail, chats and meetings, and acts in your apps.",
+   "what": "Linger is an open-source personal agent that runs its model on your computer. Its installer checks your hardware and picks the best model that fits, and its engine keeps a large model's busiest parts on the GPU and the rest in RAM or on SSD. An agent called Another Me reads your inbox, calendar and Slack, files them into a nightly wiki that every agent can search, and messages you when something needs you.",
+   "who": "People who want an assistant that keeps their data on their own device and have a machine with a GPU or a recent Mac. If you'd rather not give an agent access to your mail, chats and desktop, skip it.",
+   "needs": [
+    "A Mac with Apple silicon on macOS 14.0 or later, or a Windows x64 or Linux x64 PC (glibc 2.35 or newer). There is no package for Intel Macs; use Docker Compose there.",
+    "Enough GPU memory and RAM for a local model. The README's tables start at a 16 GB Mac or an 8 GB NVIDIA card with 32 GB of RAM.",
+    "For the server option: Docker with Compose and at least 5 GiB of memory for its virtual machine"
+   ],
+   "steps": [
+    {
+     "title": "Download the desktop app",
+     "text": "For one person on one computer, get the package for your platform from the latest release and check it against `SHA256SUMS.txt` from the same release. Quick Install on the setup screen also sets up a Linger server on this computer."
+    },
+    {
+     "title": "Allow the first launch on macOS",
+     "text": "The Mac package is not signed yet, so macOS blocks it. After dragging Linger to Applications, run this in Terminal, then open Linger.",
+     "code": "xattr -dr com.apple.quarantine /Applications/Linger.app"
+    },
+    {
+     "title": "Or run a shared server with Docker Compose",
+     "text": "For a server several computers share, or to build from source.",
+     "code": "git clone https://github.com/simplexai-labs/linger.git\ncd linger\ncp .env.example .env\ndocker compose up --build --detach --wait"
+    },
+    {
+     "title": "Create the owner account (Docker)",
+     "text": "As written, this signs in as `owner@linger.local` with the test password `test1234`. Replace either one, then open http://localhost:3000 and sign in.",
+     "code": "printf '%s\\n' 'test1234' | docker compose exec -T teamhub \\\n  teamhub-account create-owner --email owner@linger.local --password-stdin"
+    },
+    {
+     "title": "Install a local model on your computer (Docker)",
+     "text": "The containers only run the server. On the computer you connect, run the guided installer. It checks your hardware, installs a model after you approve it and connects to your server. On Windows, use `install.ps1` from an ordinary PowerShell.",
+     "code": "./scripts/install/install.sh"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "The Linger app",
+    "text": "Let Quick Install pick a model for your machine, connect your mail and calendar, and ask Another Me what needs your attention."
+   },
+   "watch": [
+    "Another Me reads your inbox, calendar and Slack and messages you first. Its agents can open your desktop apps and use your everyday Chrome with the sign-ins you already have.",
+    "On macOS you have to remove the quarantine flag yourself because the app is not signed.",
+    "Change the Docker test password in Settings › Security before other people can reach the server.",
+    "The installer offers to change ports if Compose ports are busy, which needs Docker Compose 2.24.4 or later."
+   ],
+   "sources": [
+    "https://github.com/simplexai-labs/linger",
+    "https://raw.githubusercontent.com/simplexai-labs/linger/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "reanimate",
+   "repo": "github.com/NiazMorshed2007/reanimate",
+   "stars": "2.4k",
+   "level": "Intermediate",
+   "cost": "Free (MIT)",
+   "works_with": "Claude Code. Other agents that read SKILL.md can install it, but it has only been tested with Claude Code.",
+   "short": "An AI skill that records an animation you like, rebuilds it in your code, then films the copy and compares until the motion matches.",
+   "what": "reanimate works from a live site, a screen recording, an mp4, a gif or a Lottie file. It films the original in a headless browser, writes a spec of every animated property, builds it with what your project already uses, such as CSS, Framer Motion, GSAP or three.js, then films the copy and compares timing, easing and pixels. It usually takes 2 to 5 rounds, and anything still off after 5 goes in its report with the reason.",
+   "who": "Front-end developers who want a close starting point for an animation they saw elsewhere. By default it matches the motion and leaves the look to you. It can't record pages behind a login, YouTube or Loom directly; give it a screen recording instead.",
+   "needs": [
+    "Bun 1.1 or later",
+    "macOS or Linux (Windows is untested)",
+    "About 250 MB of disk for the ffmpeg and Playwright Chromium it installs on first run",
+    "No API keys"
+   ],
+   "steps": [
+    {
+     "title": "Install the skill",
+     "text": "The skills CLI asks which agents to set up. Add `-a claude-code` to skip the question.",
+     "code": "npx skills add NiazMorshed2007/reanimate -g"
+    },
+    {
+     "title": "Say what, where from and where to",
+     "text": "In your agent, name the animation, its source and the file it should go in.",
+     "code": "/reanimate the hero entrance on https://example.com, into components/Hero.tsx"
+    },
+    {
+     "title": "Pick how close it should be",
+     "text": "\"clone this animation\" matches timing within 80 ms. \"match it exactly\" also matches fonts, colours, spacing and assets. \"clone X and add Y\" keeps your additions separate."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "`/reanimate this loader, 0:03 to 0:05 of ~/Downloads/loader.mov`"
+   },
+   "watch": [
+    "The first run downloads a static ffmpeg into the skill's folder and Playwright's Chromium into Playwright's cache.",
+    "It clones what you point it at. Fonts, images and code from another site still belong to their owners, so check you may use what you copy.",
+    "Physics springs are fitted from how they move, not read from the source. Canvases inside iframes need the iframe's own URL."
+   ],
+   "sources": [
+    "https://github.com/NiazMorshed2007/reanimate",
+    "https://raw.githubusercontent.com/NiazMorshed2007/reanimate/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "NeonClipping",
+   "repo": "github.com/iamajmeena/neonclipping",
+   "stars": "2.4k",
+   "level": "Beginner",
+   "cost": "Free. AGPL-3.0 from 24 November 2026; earlier versions stay under MIT.",
+   "works_with": "Windows, macOS and Linux. Optional local Ollama model, or a cloud AI key if you choose.",
+   "short": "Paste a YouTube, Twitch or Kick link and get captioned 9:16 clips with a title and hook, all made on your own computer.",
+   "what": "NeonClipping turns long videos or your own MP4 into vertical, captioned clips. In Fast mode it downloads only the audio, uses YouTube's captions or a local speech model, scores loud and lively moments, has a local LLM write a title and hook, then downloads only the chosen sections. It also has 11 facecam and gameplay layouts, five caption styles, 52 caption languages and live clipping that cuts around chat spikes.",
+   "who": "Streamers and video creators who want short clips without a subscription or uploading their footage. It picks loud, energetic moments, so you still need to review clips before you post them.",
+   "needs": [
+    "Python 3.10 to 3.13 (3.11 or newer so yt-dlp updates keep coming)",
+    "FFmpeg on PATH. The Windows setup file installs Python and FFmpeg if they are missing.",
+    "Optional: Ollama with `llama3.2:3b` for AI titles, hooks and scores. Without it, clips are picked by the audio and motion score.",
+    "Optional: an NVIDIA GPU for faster encoding and speech recognition"
+   ],
+   "steps": [
+    {
+     "title": "Easiest on Windows",
+     "text": "Download `NeonClipping-Setup.bat` from the website or the Releases page and double-click it. It installs into `%LOCALAPPDATA%\\NeonClipping`, makes a Desktop shortcut and opens the app."
+    },
+    {
+     "title": "Or install from source",
+     "text": "Use `./run.ps1` on Windows or `./run.sh` on Linux and macOS. The Mac and Linux `install.sh` is new and the author hasn't tried it on a real Mac yet.",
+     "code": "git clone https://github.com/iamajmeena/neonclipping\ncd neonclipping"
+    },
+    {
+     "title": "Add a local AI model (optional)",
+     "code": "ollama pull llama3.2:3b"
+    },
+    {
+     "title": "Make clips",
+     "text": "Open http://127.0.0.1:8770, paste a link and press Make clips. Set `NEONCLIPPING_PORT=9000` to use another port."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "The NeonClipping page in your browser",
+    "text": "Paste a long YouTube stream link, set Min and Max clip length (for example 30 to 80 seconds) and press Make clips."
+   },
+   "watch": [
+    "If YouTube asks you to prove you're not a bot, one fix is letting it read your browser's YouTube cookies. The README suggests a throw-away Google account if you don't want your main one tied to automated downloads.",
+    "It upgrades yt-dlp once a day at start-up and the app updates itself after a countdown. Turn the yt-dlp update off with `NEONCLIPPING_NO_AUTOUPDATE=1`.",
+    "Cloud AI is optional. If you turn it on, candidate transcript text goes to the provider you pick and your key is saved in `data/llm.json`.",
+    "Phone remote access is off unless you start it that way, and needs a 6-digit PIN. Direct publishing to YouTube, Instagram or TikTok needs your own developer app credentials.",
+    "Unattended creator recordings stop after 3 hours or when less than 8 GB of disk is free. A manual live session has no cap."
+   ],
+   "sources": [
+    "https://github.com/iamajmeena/neonclipping",
+    "https://raw.githubusercontent.com/iamajmeena/neonclipping/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "inference-optimisation",
+   "repo": "github.com/sybil-solutions/inference-optimisation-skill",
+   "stars": "2.4k",
+   "level": "Advanced",
+   "cost": "Free (MIT)",
+   "works_with": "Claude Code and any agent that loads SKILL.md-style skills. Any model can follow it from PROMPT.md.",
+   "short": "An AI skill that tunes a local LLM server for speed one change at a time, measuring every run and checking long-context stability.",
+   "what": "This skill teaches your coding agent a method for speeding up a local LLM server: decode, speculative decoding, prefill, KV cache size and startup time. It works out the theoretical ceiling for your hardware first, changes one thing at a time, measures against control runs and logs every result, including failures. It comes with a small Python and bash harness that benchmarks any OpenAI-compatible server.",
+   "who": "People already running their own LLM server with vLLM, SGLang, llama.cpp or ExLlama who want measured speedups. If you just use a hosted model, you don't need it.",
+   "needs": [
+    "A local LLM server with an OpenAI-compatible API",
+    "git and Python 3",
+    "A coding agent that loads skills, or any model you can give PROMPT.md to"
+   ],
+   "steps": [
+    {
+     "title": "Install the skill",
+     "text": "This copies it into your user-level skills folder for Claude Code. Other agents can point at `skills/inference-optimisation/SKILL.md` or use `PROMPT.md` as the task prompt.",
+     "code": "git clone https://github.com/sybil-solutions/inference-optimisation-skill\nmkdir -p ~/.claude/skills\ncp -r inference-optimisation-skill/skills/inference-optimisation ~/.claude/skills/"
+    },
+    {
+     "title": "Ask your agent",
+     "text": "Give it the server, the goal and a memory cap."
+    },
+    {
+     "title": "Or run the harness without an agent",
+     "text": "From the repo folder: compute ceilings, copy and edit a config, then benchmark.",
+     "code": "S=skills/inference-optimisation\npython3 $S/scripts/ceiling.py $S/examples/ceiling-ornith-b390.json        # ceilings\nmkdir -p configs && cp $S/examples/config-existing-server.json configs/base.json   # edit base_url/model\npython3 $S/scripts/bench.py run configs/base.json --long 131072            # one run"
+    },
+    {
+     "title": "Compare runs",
+     "text": "`queue.sh` interleaves control and candidate runs, and `bench.py show` prints the ledger.",
+     "code": "bash $S/scripts/queue.sh base cand base                                     # interleaved A/B\npython3 $S/scripts/bench.py show                                            # ledger table"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "\"hill-climb decode and prefill for the model on :8000 under a 40 GiB cap\""
+   },
+   "watch": [
+    "The README says run-to-run noise is about 5 to 10 percent, so most single-run wins are drift. That is why it uses controls and medians.",
+    "Benchmark runs load your server hard, including long-context and full-KV tests, and the harness watches a memory cap.",
+    "Results go to `ledger.jsonl` and `PLAN.md` in your working folder."
+   ],
+   "sources": [
+    "https://github.com/sybil-solutions/inference-optimisation-skill",
+    "https://raw.githubusercontent.com/sybil-solutions/inference-optimisation-skill/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "OpenSRE",
+   "repo": "github.com/Tracer-Cloud/opensre",
+   "stars": "15k",
+   "level": "Intermediate",
+   "cost": "Not stated in the README (Apache 2.0)",
+   "works_with": "macOS, Linux and Windows. Model providers include Anthropic, OpenAI, Ollama, Gemini, OpenRouter and Bedrock.",
+   "short": "A CLI agent that reads a failed CI run, traces the cause and pushes a fix to the PR branch for you to review.",
+   "what": "OpenSRE is an open-source agent for CI/CD reliability. When a run fails it reads the logs, recent commits and deploys, tests ideas about the cause, tells CI-caused failures apart from code-caused ones, and pushes a fix for you to review. The same agent can look into production incidents across 60+ tools such as Kubernetes, Grafana, Datadog, Slack and GitHub.",
+   "who": "Teams whose builds break often and who want the investigation done before a person looks. It is a public alpha, so expect APIs and integrations to change.",
+   "needs": [
+    "A terminal in a code project, ideally a Git repository",
+    "An account: the interactive shell only opens for an active account"
+   ],
+   "steps": [
+    {
+     "title": "Install it (macOS or Linux)",
+     "text": "It fetches the latest build from `main` and doesn't need sudo. On Windows, use the PowerShell command in the README.",
+     "code": "curl -fsSL https://install.opensre.com | bash -s -- -gh"
+    },
+    {
+     "title": "Start it and sign in",
+     "text": "The first launch activates the hosted model. If `opensre` isn't found, follow the PATH note from the installer or open a new terminal.",
+     "code": "opensre"
+    },
+    {
+     "title": "Connect your tools",
+     "code": "opensre integrations setup"
+    },
+    {
+     "title": "Ask one question without the shell",
+     "text": "Runs one agent turn from a terminal, script or CI job.",
+     "code": "opensre ask \"why is checkout-api slow?\""
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal",
+    "text": "Run `opensre`, describe the failure in plain language, and use `/status` and `/cost` to see what the session is doing."
+   },
+   "watch": [
+    "The install command pipes a script from the internet straight into your shell. Read the script first.",
+    "It pushes fixes to your PR branch and can optionally run remediation actions, so check what you let it touch.",
+    "Product analytics and error reporting are on unless you opt out with `export OPENSRE_NO_TELEMETRY=1`.",
+    "Masking sensitive identifiers before external LLM calls is optional.",
+    "`opensre uninstall` removes it and all local data."
+   ],
+   "sources": [
+    "https://github.com/Tracer-Cloud/opensre",
+    "https://raw.githubusercontent.com/Tracer-Cloud/opensre/HEAD/README.md"
+   ]
+  }
+ ]
+}
