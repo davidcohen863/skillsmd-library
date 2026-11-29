@@ -1,0 +1,234 @@
+{
+ "issue": 62,
+ "date": "29 Nov 2026",
+ "checked": "29 Nov 2026",
+ "blurb": "Every repo from the 29 November issue that I could source, with what each does and the setup steps from its own README.",
+ "intro": "Issue #62 had five repos, and this page covers four of them. Two are for people who build with coding agents and two are for developers who want odd new infrastructure to play with. If you use a coding agent every day, start with 100x for jobs big enough to deserve a plan and a review; if you just want to see something surprising, run `npx unkernel` and get a Linux shell in under a second.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "100x Engineer Skill",
+   "repo": "github.com/DeadInternetStudios/100x-engineer-skill",
+   "stars": "2.0k",
+   "level": "Intermediate",
+   "cost": "Free and open source (MIT). A normal run uses a good part of your AI plan, and a lite preset exists for smaller plans.",
+   "works_with": "Claude Code, Cursor, Codex and Pi",
+   "short": "A set of AI skills that has your coding agent plan, build, test and formally verify a job, with a second model reviewing it.",
+   "what": "100x is a set of skills plus a `100x` command line tool. You give it one job and it writes a detailed prompt, tries the riskiest part first, builds, polishes and tests, then has a second AI model review the code and screens in rounds. It splits the work into small blocks, checks stated properties of each one with a model checker, keeps the results in `verify/ledger.tsv` in your repo, and ends with a report page built from saved screenshots and test output.",
+   "who": "People who hand their coding agent whole features or small apps and are tired of results that almost work. The README says it is not for one-line fixes or quick questions, and a normal run takes hours, so skip it if you mostly make small edits.",
+   "needs": [
+    "Claude Code, Cursor, Codex or Pi",
+    "Node.js 22 or newer",
+    "Playwright for screenshots. If it's missing, `100x browsers` installs it.",
+    "Ideally access to a second model to act as reviewer. Without one the run still finishes and is marked UNREVIEWED."
+   ],
+   "steps": [
+    {
+     "title": "Install a pinned release (macOS and Linux)",
+     "text": "This comes from the project's install page. It downloads the release, checks its SHA-256, installs the tool and then links the skills into your agent. Each line runs only if the one before it worked. The install page has a PowerShell version for Windows.",
+     "code": "curl -fsSLO https://github.com/DeadInternetStudios/100x-engineer-skill/releases/download/v0.1.3/100x-engineer-skill-0.1.3.tgz &&\necho \"98b7b86d80bd96eaa485f86c4d817f947ed997a60092e1a1b1985aaeab3a8c52  100x-engineer-skill-0.1.3.tgz\" | shasum -a 256 -c - &&\nnpm install -g ./100x-engineer-skill-0.1.3.tgz &&\n100x install"
+    },
+    {
+     "title": "Or install from a clone",
+     "text": "This is the way the project tests itself. Clone the repo, `cd` into it and preview first with the dry run.",
+     "code": "./scripts/install.sh --dry-run   # preview\n./scripts/install.sh"
+    },
+    {
+     "title": "Run setup in your agent",
+     "text": "It asks which plan you're on and picks which model builds and which one judges. On a small plan, say so and it turns on the lite preset. Codex uses `$100x-setup` and Pi uses `/skill:100x-setup`.",
+     "code": "/100x-setup"
+    },
+    {
+     "title": "Give it a job",
+     "text": "Use `/100x-mockup` for a rough first look in about 15 minutes, or `/100x-overnight` when you're leaving for the night.",
+     "code": "/100x Let me compare any stock with the S&P 500 in my stock market research app"
+    },
+    {
+     "title": "Check the install",
+     "text": "`100x doctor` checks what the installer made. `./scripts/install.sh --uninstall` removes it."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "/100x Let me compare any stock with the S&P 500 in my stock market research app"
+   },
+   "watch": [
+    "A normal run takes hours and uses a good part of your plan. `100x config preset lite --global` cuts the polish and review rounds.",
+    "The installer makes symbolic links in `~/.100x`, `~/.local/bin` and `~/.agents/skills`. It never overwrites a real file.",
+    "`100x browsers` downloads Playwright and `100x helper setup` installs `@cursor/sdk`. Both are pinned to exact versions and hashes.",
+    "The `skills` tool used by the skills.sh install route counts installs anonymously. `DISABLE_TELEMETRY=1` turns that off.",
+    "The README calls the project beta, and its speed and output claims come from the author."
+   ],
+   "sources": [
+    "https://github.com/DeadInternetStudios/100x-engineer-skill",
+    "https://raw.githubusercontent.com/DeadInternetStudios/100x-engineer-skill/HEAD/README.md",
+    "https://raw.githubusercontent.com/DeadInternetStudios/100x-engineer-skill/HEAD/docs/install.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "vork",
+   "repo": "github.com/voyager-so/vork",
+   "stars": "1.8k",
+   "level": "Advanced",
+   "cost": "Source-available and free during the research preview. Rendering on Voyager's cloud GPUs (vork cloud) is a separate service; the README does not give its price.",
+   "works_with": "Linux, Windows and macOS on Apple Silicon. Any coding agent can drive it through the command line, and it has Python and TypeScript SDKs.",
+   "short": "A 3D, VFX and motion graphics engine where your AI agent writes the scene as code and vork renders it on the GPU.",
+   "what": "vork is a rendering engine written in Rust and Slang that runs on Vulkan and Metal. An agent writes the whole scene as JSON, Python or TypeScript, including its own shaders, materials, cameras and physics, then renders it, looks at the image and revises the code. The README says the core API fits in about 2,500 tokens and that there is no editor to drive.",
+   "who": "People making 3D shots, VFX or motion graphics who want an agent to do the scene work. You need a suitable GPU or a cloud GPU. Skip it if you want a visual editor or a mature simulation package.",
+   "needs": [
+    "Apple Silicon with macOS 15 or newer, or an x64 Linux or Windows machine with a recent NVIDIA GPU and its hardware ray tracing Vulkan driver. On Linux an AMD GPU on Mesa RADV with ray queries also works.",
+    "Linux: glibc 2.35 or newer (Ubuntu 22.04 or later) and ffmpeg for MP4 output",
+    "Windows: ffmpeg, for example `winget install Gyan.FFmpeg`",
+    "Node 22.18 or newer for TypeScript scenes, or Python 3.11 or newer for Python scenes. JSON scenes need neither."
+   ],
+   "steps": [
+    {
+     "title": "Install on Ubuntu",
+     "text": "Install your GPU driver first. The installer runs in your user account without root, checks SHA256SUMS and runs `vork setup`. On a Mac, skip the two apt-get lines.",
+     "code": "sudo apt-get update\nsudo apt-get install -y ca-certificates curl tar libvulkan1 libgomp1 ffmpeg\ncurl -fL https://github.com/voyager-so/vork/releases/latest/download/install.sh -o /tmp/vork-install.sh\nsh /tmp/vork-install.sh\nexport PATH=\"$HOME/.local/bin:$PATH\"\nvork --version\nvork help"
+    },
+    {
+     "title": "Install on Windows",
+     "text": "Open a new PowerShell window once ffmpeg is on your PATH.",
+     "code": "$installer = Join-Path $env:TEMP 'vork-install.ps1'\nInvoke-WebRequest -UseBasicParsing https://github.com/voyager-so/vork/releases/latest/download/install.ps1 -OutFile $installer\npowershell -NoProfile -ExecutionPolicy Bypass -File $installer\n$env:Path = \"$env:LOCALAPPDATA\\Programs\\vork;$env:Path\"\nvork --version\nvork help"
+    },
+    {
+     "title": "Or use npm inside a project",
+     "text": "This installs the engine and TypeScript SDK into the project, with no global install. Keep npm's optional dependencies on.",
+     "code": "npm create vork@latest my-shot\ncd my-shot\nnpx vork setup\nnpx vork render scene.json --out render.png"
+    },
+    {
+     "title": "Make a starter project and render it",
+     "text": "`vork skills add` adds the agent skill to the project. Open `render.png`, change a colour or the camera in `scene.json`, and render again.",
+     "code": "vork init my-shot && cd my-shot\nvork skills add\nvork render scene.json --out render.png"
+    },
+    {
+     "title": "Hand it to your agent",
+     "text": "Paste the prompt from the Try section into your coding agent. Use `--profile std/previs` while you iterate and `std/final` for the finished frame."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Run `vork init my-shot`, read `vork help`, render a preview and inspect the image. Refine the camera and lighting before rendering at final quality. Read the relevant help topic when you need a feature the first page doesn't explain."
+   },
+   "watch": [
+    "The install script is downloaded and then run. Read `/tmp/vork-install.sh` before you run it. On Windows the command runs PowerShell with `-ExecutionPolicy Bypass`.",
+    "The installer adds a PATH line to your shell startup files. Set `VORK_NO_MODIFY_PATH=1` to stop that.",
+    "vork checks npm for a newer version at most once a day in the background. Set `VORK_NO_UPDATE_NOTIFIER` to turn that off.",
+    "A100, H100, H200, B200 and B300 GPUs lack the hardware ray tracing it needs. Intel Macs are unsupported.",
+    "The first render of a scene with new programs can spend several minutes compiling.",
+    "It is a research preview. Large scenes and dense transparency can fail. Run `vork help limits` before you commit to a shot."
+   ],
+   "sources": [
+    "https://github.com/voyager-so/vork",
+    "https://raw.githubusercontent.com/voyager-so/vork/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "unkernel",
+   "repo": "github.com/pithings/unkernel",
+   "stars": "3.8k",
+   "level": "Intermediate",
+   "cost": "Free and open source. The project is GPL-2.0-or-later, and the JavaScript SDK and web page are MIT.",
+   "works_with": "Node in a terminal, and Chrome or Edge 137+, Firefox 153+ and Safari 27+ in the browser, including on phones",
+   "short": "A real Linux kernel compiled to WebAssembly, so you get a Linux shell in your browser or terminal in under a second.",
+   "what": "unkernel is Linux 7.x built as one wasm module with a real MMU. The kernel runs as compiled code, and only user programs are emulated: unmodified arm64 Linux binaries, so Alpine and Debian packages run as they are. You can try it on a web page, boot it from the terminal with `npx`, or embed it in your own app with a TypeScript SDK.",
+   "who": "Developers who want a throwaway Linux box, a sandbox to embed in a web or Node app, or a scriptable machine for tests. CPU-heavy work runs well behind native speed, so skip it if you need a fast build machine.",
+   "needs": [
+    "Node, for the terminal and the SDK. The README names no minimum version for these.",
+    "Or a browser with JSPI support: Chrome or Edge 137+, Firefox 153+ or Safari 27+",
+    "To build from source: Linux, Zig 0.16, Node 24, clang 21+ with the wasm target, and about 5 GiB of disk"
+   ],
+   "steps": [
+    {
+     "title": "Try it in the browser",
+     "text": "Open https://unkernel.dev/. A desktop with a terminal appears after a download of about 10 MB, and your changes are saved in the browser."
+    },
+    {
+     "title": "Boot it from the terminal",
+     "text": "This boots Alpine with networking over your host's sockets. Press Ctrl-] to quit. The first run downloads the Alpine image, about 4 MB.",
+     "code": "npx unkernel"
+    },
+    {
+     "title": "Pick options",
+     "text": "A few of the flags from the README. Without `--data`, changes are gone when you exit.",
+     "code": "npx unkernel --distro debian                 # Debian 13 instead (about 57 MB, downloaded once)\nnpx unkernel --data my-data.img              # changes persist on a /data disk, created on first use\nnpx unkernel --mount .:/work                 # this directory at /work in the guest (:ro for read-only)\nnpx unkernel --help                          # everything else"
+    },
+    {
+     "title": "Use it from JavaScript",
+     "text": "Install the SDK, then boot a kernel and run a command from your code.",
+     "code": "npm install unkernel"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal",
+    "text": "npx unkernel --timeout 60 --input '{8}uname -a\\n{2}poweroff\\n'"
+   },
+   "watch": [
+    "In the browser, the guest's internet traffic goes through a Wisp proxy, which sees the addresses and bytes on the wire. HTTPS stays opaque to it. `?net=0` boots without a network, and `?wisp=` points at your own proxy.",
+    "The page's default wallpaper fetches a random photo from picsum.photos on every load. Pick the built-in wallpaper in Settings to stop that.",
+    "`--mount` gives the guest access to a host folder. Add `:ro` to make it read-only.",
+    "On the distro images, the default user has `sudo` without a password.",
+    "No IPv6 or inbound network connections, and CPU-heavy programs run well behind native speed."
+   ],
+   "sources": [
+    "https://github.com/pithings/unkernel",
+    "https://raw.githubusercontent.com/pithings/unkernel/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Peat",
+   "repo": "github.com/Zabaca/peat",
+   "stars": "99",
+   "level": "Advanced",
+   "cost": "Free and open source under the Apache License 2.0, with the PostgreSQL trees under the PostgreSQL licence",
+   "works_with": "Kubernetes. The quickstart uses kind, Docker, kubectl, Bun and psql.",
+   "short": "A fork of Neon's serverless Postgres on Postgres 18 and 19, with a Kubernetes operator that installs and runs it.",
+   "what": "Peat keeps Neon's storage engine running on current Postgres releases, since Neon's open-source repo stopped taking new Postgres releases in 2025. You get scale to zero, copy-on-write branches, point-in-time recovery for seven days by default, and read replicas. Peat adds a control plane and an operator: you declare one `Platform` object and it installs the storage, control plane and front door, with each database as a Kubernetes object.",
+   "who": "Teams who self-host Postgres on Kubernetes and want Neon-style branches and scale to zero on their own machines. It is alpha, so skip it if you need a settled, supported product.",
+   "needs": [
+    "Docker, running",
+    "kind",
+    "kubectl",
+    "Bun",
+    "psql"
+   ],
+   "steps": [
+    {
+     "title": "Run the quickstart on a laptop",
+     "text": "The README says it takes about two minutes. The script makes a throwaway kind cluster, installs the latest release, makes a database, writes and reads it, puts it to sleep and wakes it by connecting, then prints how to connect yourself.",
+     "code": "git clone --depth 1 --branch release-2026-11-29 https://github.com/Zabaca/peat\npeat/control/examples/try-it.sh"
+    },
+    {
+     "title": "Clean up",
+     "text": "Delete the test cluster when you're done. The script also keeps two small files in `$TMPDIR`.",
+     "code": "kind delete cluster --name peat-try"
+    },
+    {
+     "title": "Install on a real cluster",
+     "text": "Follow `INSTALL.md` in the repo, a step-by-step guide from an empty cluster to a database you can connect to."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal",
+    "text": "Run `peat/control/examples/try-it.sh` and connect to the database it makes with `psql`."
+   },
+   "watch": [
+    "Alpha status (`peat.zabaca.com/v1alpha1`), though the README says it runs Zabaca's own production databases.",
+    "The quickstart script creates a Kubernetes cluster in Docker on your machine. Read it before running.",
+    "Peat is not affiliated with or endorsed by Neon or Databricks."
+   ],
+   "sources": [
+    "https://github.com/Zabaca/peat",
+    "https://raw.githubusercontent.com/Zabaca/peat/HEAD/README.md"
+   ]
+  }
+ ]
+}
