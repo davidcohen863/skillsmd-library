@@ -1,0 +1,245 @@
+{
+ "issue": 64,
+ "date": "1 Dec 2026",
+ "checked": "1 Dec 2026",
+ "blurb": "Every repo and skill from the 1 December issue that I could source, with what each does and the setup steps from its own README or SKILL.md.",
+ "intro": "Issue #64 had four repos and four skills, and this page covers seven of them. Most are for people who work with a coding agent every day, plus two marketing skills for anyone fixing a landing page or its SEO. If you file bug reports or watch a lot of tutorial videos, start with Clipy's `/watch` command. If you write letters or reports in markdown, try make-pdf.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "Clipy",
+   "repo": "github.com/clipy-recorder/clipy",
+   "stars": "1.8k",
+   "level": "Beginner",
+   "cost": "Open source (Apache-2.0). The Chrome extension and hosted app are free to start; the README does not list prices.",
+   "works_with": "Claude Code, Codex, Cursor, Gemini CLI and any agent that reads files",
+   "short": "A screen recorder that turns a recording, a YouTube or Loom link, or a video file into a transcript with screenshots your AI agent can read.",
+   "what": "Clipy records your screen, camera and voice and gives you a share link. It also writes a `recording.arec` file, which is plain Markdown with the transcript, key moments, a screenshot for each moment and timestamps. A `/watch` plugin lets your coding agent read any YouTube link, Loom link or video file the same way, and the CLI and desktop app can do all of it on your own machine.",
+   "who": "Developers and teams who explain bugs, designs or flows to an AI agent or a colleague and would rather show than type. It also suits anyone who wants an agent to pull steps out of a tutorial video. If you never record your screen or hand videos to an agent, skip it.",
+   "needs": [
+    "Claude Code for the plugins, or Node and npm for the `@clipy/cli` command line tool",
+    "For the record button: the Clipy app for Mac or Windows, or Clipy Local built from the repo",
+    "To build the desktop app yourself: Rust 1.88 or newer, Node.js 20.19 or newer and pnpm"
+   ],
+   "steps": [
+    {"title": "Add the watch plugin in Claude Code", "text": "This gives your agent the `/watch` command. No account or login is needed.", "code": "/plugin marketplace add clipy-recorder/clipy\n/plugin install watch@clipy"},
+    {"title": "Hand it a video", "text": "Swap in a real YouTube link, Loom link or file path. The answer comes with the timestamps behind each claim so you can check them.", "code": "/watch https://www.youtube.com/watch?v=<id> what are the setup steps?"},
+    {"title": "Add screen recording", "text": "The first plugin adds a Record with Clipy button above the prompt and the second adds a `/record` command. Press Record, talk through the problem, then press Stop and send.", "code": "/plugin install clipy-record@clipy   # a Record with Clipy button above the prompt\n/plugin install record@clipy         # the /record command"},
+    {"title": "Use it with Codex, Cursor or another agent", "text": "The last line writes a folder with `recording.arec` that you can give to any agent that reads files.", "code": "npm i -g @clipy/cli\nclipy agents install codex        # or: cursor, claude\nclipy context import \"https://www.youtube.com/watch?v=<id>\""},
+    {"title": "Or record fully on your machine", "text": "`--local` keeps the recording, transcript and screenshots in a folder on your computer. The last line prints the path of `recording.arec`.", "code": "npm i -g @clipy/cli\nclipy models download english-fast          # on-device speech, one-time download\nclipy speech install                        # the engine that runs it (about 35 MB)\nclipy record --local --mic --max 120        # press Enter or Ctrl-C to stop"}
+   ],
+   "try": {"label": "From the README", "where": "Claude Code", "text": "/watch https://www.loom.com/share/<id> list every bug the speaker points out"},
+   "watch": [
+    "The hosted app uploads while you record so the share link is ready when you stop. Use the CLI with `--local` or Clipy Local if you want nothing to leave your machine.",
+    "Picking spoken moments such as \"this button\" needs a model. That can be Ollama, LM Studio or your own API key. Pick a model on your own computer if you want nothing to leave it.",
+    "On-device speech models are downloaded separately and keep their own licences (Parakeet is CC-BY-4.0, Whisper is MIT).",
+    "On Windows, building the desktop app needs FFmpeg 7 shared libraries."
+   ],
+   "sources": [
+    "https://github.com/clipy-recorder/clipy",
+    "https://raw.githubusercontent.com/clipy-recorder/clipy/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Awesome Fable 5.2",
+   "repo": "github.com/fengyiqicoder/awesome-fable-5.2",
+   "stars": "1.7k",
+   "level": "Beginner",
+   "cost": "Free list (CC0 1.0). The works belong to their creators.",
+   "works_with": "Any browser",
+   "short": "A list of 273 games, 3D worlds and web pages people built with Claude Fable 5.2 that you can open and play, plus 161 video demos.",
+   "what": "A curated list of live works made with Claude Fable 5.2, each with a GIF preview and a credit to its creator. It is split into Most Loved, Recent, Games, 3D Worlds and Scenes, Web Pages and Tools, Animation and Film, and Video-only Demos. Many entries say how the work was made, link to the source, and link to the prompt on a companion site. The maintainer checks the links and updates it daily.",
+   "who": "Anyone curious about what this model can build, and builders looking for prompts and source code to learn from. If you want a tool to install, this is a reading list, so skip it.",
+   "needs": ["A browser"],
+   "steps": [
+    {"title": "Start with Most Loved", "text": "Open the README on GitHub and scroll to Most Loved, the most-liked works. Each card links to the live work and the creator's post."},
+    {"title": "Search on the website", "text": "fablelist.000ooo.ooo has search and a page for every work."},
+    {"title": "Look at how it was made", "text": "Many cards have a Get the prompt link, a Source link or a Creator's prompt link, so you can see how the work was made."},
+    {"title": "Add something missing", "text": "Open an issue or pull request with the work link and the original post. The link must open directly and the work must be made with Fable 5.2."}
+   ],
+   "try": {"label": "From the README", "where": "Your browser", "text": "Open Starry Nightrider, the top entry in Most Loved: Van Gogh riding through his Starry Night, as a game."},
+   "watch": [
+    "The list only indexes other people's work. Links go to outside sites, and the README cannot vouch for what those pages do.",
+    "Several entries list what they cost to build in model usage, from about $50 to several thousand dollars, so a big project like these can get expensive.",
+    "It is not affiliated with Anthropic."
+   ],
+   "sources": [
+    "https://github.com/fengyiqicoder/awesome-fable-5.2",
+    "https://raw.githubusercontent.com/fengyiqicoder/awesome-fable-5.2/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Captae",
+   "repo": "github.com/sol1560/Captae",
+   "stars": "1.6k",
+   "level": "Beginner",
+   "cost": "Free and open source (AGPL-3.0-or-later). Bundled tools such as yt-dlp, FFmpeg and aria2 keep their own licences.",
+   "works_with": "macOS 12+ (Apple Silicon), Windows 10/11, Linux; MCP clients such as Claude Desktop, Cursor and Claude Code",
+   "short": "A desktop app that downloads videos from a link or a browser button, keeps them in a library you can search by subtitles, and lets AI use it over MCP.",
+   "what": "Captae downloads video and audio from YouTube, Bilibili, X, TikTok, Instagram and more using a bundled yt-dlp, plus HLS streams and direct links. Files go into a local library where you can search titles, tags and subtitle text, convert, trim, join and add subtitles. It can transcribe speech on your machine, record live streams, and save whole web pages. An MCP server lets AI assistants download, search the library and transcribe for you.",
+   "who": "People who collect video for research, editing or study and want it organised in one place. It is also useful if you want your AI assistant to fetch and transcribe footage. Only download what you have the right to. If you only grab the odd clip, you probably don't need it.",
+   "needs": [
+    "macOS 12 or later on Apple Silicon, Windows 10 or 11 (x64), or Linux x86_64 (Ubuntu 22.04+, Debian 12, or glibc 2.35+ for the AppImage)",
+    "A Chromium-based browser such as Chrome, Edge, Brave or Arc if you want the extension. Firefox and Safari are not supported."
+   ],
+   "steps": [
+    {"title": "Download the app", "text": "Get the latest release from the GitHub Releases page: `.dmg` for macOS, `-setup.exe` for Windows, `.deb` or `.AppImage` for Linux. The page lists the SHA256 of each file."},
+    {"title": "Install it", "text": "On macOS, drag Captae into Applications; the app is signed and notarized. On Windows, run the setup file; it is not code-signed, so click More info, then Run anyway. On Linux, install the deb with apt.", "code": "sudo apt install ./Captae_<version>_amd64.deb"},
+    {"title": "Add the browser extension", "text": "It isn't in the stores yet. In Captae, open the Browser extension page, pick your browser and click Install. Then turn on Developer mode on the extensions page, click Load unpacked and choose the folder Captae shows you."},
+    {"title": "Connect your AI assistant", "text": "On Captae's AI assistant page, click Add automatically for Claude Desktop or Cursor. It shows the config change and writes only after you confirm. For Claude Code, run the line shown on the page, which looks like this:", "code": "claude mcp add captae -- /Applications/Captae.app/Contents/MacOS/captae mcp --stdio"},
+    {"title": "Turn on speech to text", "text": "The first time you use it, click Download in the Welcome tour or Settings. It installs about 60 MB of components and a recognition model of about 480 MB."}
+   ],
+   "try": {"label": "A first prompt", "where": "Your AI assistant", "text": "Download this video, transcribe it, and tell me where in the video the speaker covers setup."},
+   "watch": [
+    "It can use your logins. You can sign in inside Captae, let the extension pass your browser's login for a site, or turn on reading browser logins (off by default). Logins stay on your computer.",
+    "When an AI asks Captae to download, it uses the sites you are signed in to, though it can't see the cookies. You can turn AI access off, or turn off single tools, and every call is logged.",
+    "It will not download DRM-protected content and does not solve captchas. The README asks you to download only what you have the right to and to follow each site's terms.",
+    "Using your account for heavy YouTube downloads can get the account limited, so by default Captae sends YouTube logins only when a video needs one.",
+    "Auto-tagging can use your own AI model and API key. It sends titles, descriptions and sources, and sometimes the cover and up to 300 characters of subtitles.",
+    "It checks GitHub once a day for updates. Only the version number is checked."
+   ],
+   "sources": [
+    "https://github.com/sol1560/Captae",
+    "https://raw.githubusercontent.com/sol1560/Captae/HEAD/README.md",
+    "https://raw.githubusercontent.com/sol1560/Captae/HEAD/README.en.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Obsidian Prism",
+   "repo": "github.com/RMvdesi/obsidian-prism",
+   "stars": "3.7k",
+   "level": "Intermediate",
+   "cost": "Free and open source (GPL-3.0-only)",
+   "works_with": "Google Antigravity v2.33.0 and newer",
+   "short": "A visual add-on for the Antigravity editor with four themes, a context and quota gauge, a reasoning effort slider and pixel mascots.",
+   "what": "Obsidian Prism restyles Google's Antigravity editor. It adds four dark and light themes, a model picker laid out like a periodic table, a gauge showing context use with 5-hour and weekly quota forecasts, and a reasoning effort slider. Optional modules add a translator for the model's reasoning, custom image or video wallpaper, project groups in the sidebar and a chat workspace. It runs as a local plugin with a background process on your machine.",
+   "who": "People who use Antigravity every day and want it to look different or show their quota and context more clearly. It is an independent project, not from Google. If you don't use Antigravity, skip it.",
+   "needs": [
+    "Google Antigravity v2.33.0 or newer",
+    "Node.js 22 or newer for the command line install or the Linux package"
+   ],
+   "steps": [
+    {"title": "Pick an installer", "text": "From GitHub Releases: `obsidian-prism-installer.exe` on Windows, `Obsidian-Prism-macOS-universal.dmg` on macOS (drag it to Applications and open it once), or `obsidian-prism-linux-portable.tar.gz` on Linux (extract it and run `./install.sh`)."},
+    {"title": "Or install from source", "text": "This route needs no `.exe` and no third-party npm packages. Run it in your own terminal.", "code": "git clone https://github.com/RMvdesi/obsidian-prism.git\ncd obsidian-prism\n\n# 1. Full local plugin deployment (syncs all modules and starts the persistent background daemon)\nnpm run install:plugin\n\n# 2. Verify installation health, background daemon, and on-demand modules\nnode tools/install-plugin.cjs --status"},
+    {"title": "Check the status", "text": "Look for `installed: true` and `daemonAlive: true`. If it says `bareAntigravityRunning: true`, close Antigravity and reopen it from your desktop or Start menu shortcut."},
+    {"title": "Open the settings", "text": "In Antigravity, go to Settings, then Appearance, and expand the Obsidian Prism panel."},
+    {"title": "Remove it", "text": "Run the Windows installer or the macOS app again for a clean uninstall, use `./uninstall.sh` on Linux, or run `npm run remove` from the repo to restore the stock interface."}
+   ],
+   "try": {"label": "From the README", "where": "Antigravity settings", "text": "Open Settings, then Appearance, then Obsidian Prism, and switch between Obsidian Dark, Warm Charcoal, Daylight Crystal and Warm Alabaster."},
+   "watch": [
+    "The README says to run the installer yourself and not to ask the AI agent inside Antigravity to do it, because it can drop the session.",
+    "It works by keeping `--remote-debugging-port=0` on your Antigravity shortcuts and runs a background process that starts with your computer.",
+    "The Windows installer is not code-signed and may trip antivirus such as Kaspersky. The macOS app is not notarized. Each release has a `SHA256SUMS.txt` you can check first.",
+    "The reasoning translator is off by default. In AI mode it can send text to an OpenAI-compatible service, and keys are stored in `~/.gemini/config/`.",
+    "Use `npm run install:plugin` to install. `npm run inject` is a one-off injection and the styles disappear on restart."
+   ],
+   "sources": [
+    "https://github.com/RMvdesi/obsidian-prism",
+    "https://raw.githubusercontent.com/RMvdesi/obsidian-prism/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "landing-page-cro-expert",
+   "repo": "github.com/cbrock84/headcount",
+   "stars": "2.6k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Claude Code, ChatGPT and Codex, GitHub Copilot CLI, Cursor, Gemini CLI",
+   "short": "An AI skill that works out why a landing page isn't converting, rewrites the hero and calls to action, and ranks what to test first.",
+   "what": "Give it a page URL or screenshot and it reads the page as a stranger with five seconds. It checks whether the visitor can tell what the product is, who it is for, why it beats the alternative and what the one action is. It then works through the hero, page order, proof and objections, scores the page against stated criteria, and returns findings by expected impact with the one change to make first. It is part of Headcount's demand-generation department.",
+   "who": "Founders and marketers with a page that gets traffic but not sign-ups or sales. It is also handy when you are writing a new page. If you don't have a landing page, you won't need it.",
+   "needs": ["An agent that supports plugins or skills, such as Claude Code, Codex, Copilot CLI, Cursor or Gemini CLI"],
+   "steps": [
+    {"title": "Add the marketplace in Claude Code", "text": "Each Headcount department installs separately.", "code": "/plugin marketplace add cbrock84/headcount"},
+    {"title": "Install the demand-generation department", "text": "The README's example installs `security@headcount`. Use the department this skill lives in, `demand-generation`, in the same place."},
+    {"title": "Other tools", "text": "Copilot CLI uses `copilot plugin marketplace add cbrock84/headcount`. In Cursor, copy `plugins/<department>` into `~/.cursor/plugins/local/`. Gemini CLI installs one skill at a time by its path in the repo, `plugins/demand-generation/skills/landing-page-cro-expert`."},
+    {"title": "Ask about your page", "text": "The skill loads when your request matches, or you can name it as `demand-generation:landing-page-cro-expert`."}
+   ],
+   "try": {"label": "From the README", "where": "Your coding agent", "text": "why isn't this landing page converting?"},
+   "watch": [
+    "The README says the Copilot, Cursor and Gemini steps follow each tool's format but have not been tested end to end.",
+    "It looks for a company profile in `.headcount/company.md`. Without one it asks for the facts it needs.",
+    "Its sources list notes that most outside sources are free to read but not free to reproduce."
+   ],
+   "sources": [
+    "https://github.com/cbrock84/headcount/tree/main/plugins/demand-generation/skills/landing-page-cro-expert",
+    "https://raw.githubusercontent.com/cbrock84/headcount/main/plugins/demand-generation/skills/landing-page-cro-expert/SKILL.md",
+    "https://raw.githubusercontent.com/cbrock84/headcount/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "on-page",
+   "repo": "github.com/Illyism/seo-skills",
+   "stars": "2.2k",
+   "level": "Intermediate",
+   "cost": "Free and open source (MIT). The optional MCP servers are the author's own products.",
+   "works_with": "Claude Code, Cursor, Codex, OpenCode, Windsurf, Cline, Roo Code; paste into ChatGPT, Claude.ai, Perplexity or Grok",
+   "short": "An AI skill that checks one page for technical and on-page SEO, then edits the code to fix the title, headings, lead and tables.",
+   "what": "Point it at a page, route, template or MDX post. It checks that the content renders in server HTML, that the page is indexable and open to search and AI crawlers, and then runs down the title, a single H1, a direct opening answer, question-style H2s and a real HTML table. It returns a short pass/fail scorecard and makes the structural fixes in your repo. It is one of 32 skills in the seo-skills repo.",
+   "who": "Developers and founders who own their site's code and want SEO changes as a diff. If your site lives in a no-code builder, you can still read the checklist, but the skill expects a repo to edit.",
+   "needs": [
+    "A coding agent that reads `SKILL.md` skills",
+    "Node and npm for `npx skills add`",
+    "Your site's code in a repo, with a lint, typecheck or build command"
+   ],
+   "steps": [
+    {"title": "Install the skills", "text": "This adds all 32. To add only this one, add `--skill on-page` to the command.", "code": "npx skills add Illyism/seo-skills"},
+    {"title": "Or target one agent", "text": "For Cursor use `-a cursor` in place of `-a claude-code`.", "code": "npx skills add Illyism/seo-skills -a claude-code"},
+    {"title": "Run it on a page", "text": "It reads the route and live HTML, scores it, makes the fixes and runs your build check before it reports back."}
+   ],
+   "try": {"label": "From the README", "where": "Your coding agent", "text": "Run `/on-page` on `/pricing` and our top posts, and ship the table + H2 fixes"},
+   "watch": [
+    "It edits your files directly. Review the diff before you merge.",
+    "If Google Search Console is connected through the author's LinkDR MCP server, it pulls that data first. That server is optional and needs you to connect your Google account.",
+    "The click lift figures in the skill come from the author's own tests."
+   ],
+   "sources": [
+    "https://github.com/Illyism/seo-skills/tree/main/seo/on-page",
+    "https://raw.githubusercontent.com/Illyism/seo-skills/main/seo/on-page/SKILL.md",
+    "https://raw.githubusercontent.com/Illyism/seo-skills/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "make-pdf",
+   "repo": "github.com/garrytan/gstack",
+   "stars": "143.0k",
+   "level": "Intermediate",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Claude Code; Codex CLI and other agents per gstack's docs",
+   "short": "An AI skill that turns a markdown file into a finished PDF with one command, for letters, reports, essays and resumes.",
+   "what": "make-pdf is part of gstack. It renders markdown into a PDF in a bold Swiss layout or a quieter plain style, with running headers, page numbers, an optional cover page, a clickable table of contents and a DRAFT watermark. Mermaid and Excalidraw blocks become diagrams, and local images are scaled to fit. It can also write single-file HTML or Word.",
+   "who": "Anyone who writes in markdown and wants a clean PDF without hand-coding a PDF library. You have to install all of gstack to get it, so if you only need a PDF once, a simpler converter may suit you better.",
+   "needs": [
+    "Claude Code",
+    "Git",
+    "Bun v1.4.2 or newer (setup can install a pinned version if it's missing), plus Node.js on Windows",
+    "On Linux, the `fonts-liberation` package for correct fonts"
+   ],
+   "steps": [
+    {"title": "Install gstack", "text": "Setup also builds the make-pdf tool and gstack's own headless browser.", "code": "git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup"},
+    {"title": "Or use the plugin", "text": "Run `/plugin marketplace add garrytan/gstack` and then `/plugin install gstack@gstack` in Claude Code."},
+    {"title": "Ask for a PDF", "text": "The skill loads when you ask to create, write or export a PDF. Under the hood it runs one command on your markdown.", "code": "\"$P\" generate letter.md letter.pdf      # explicit output path"},
+    {"title": "Add a cover and contents", "text": "Each top-level heading starts a new page.", "code": "\"$P\" generate --cover --toc --author \"Garry Tan\" --title \"On Horizons\" \\\n  essay.md essay.pdf"},
+    {"title": "Check the install", "text": "If the tool isn't built, run `./setup` again. `~/.claude/skills/gstack/bin/gstack-doctor` prints a fix for each problem."}
+   ],
+   "try": {"label": "A first prompt", "where": "Your coding agent", "text": "Turn this markdown file into a PDF with a cover page and a table of contents."},
+   "watch": [
+    "By default every PDF gets a CONFIDENTIAL footer. Use `--no-confidential` to drop it.",
+    "Remote images are blocked unless you pass `--allow-network`.",
+    "On Linux, setup tries to install an emoji font with your package manager. Set `GSTACK_SKIP_FONTS=1` to skip it.",
+    "gstack's update check and outside reviews are on by default. Telemetry is off unless you opt in. Each one has its own setting."
+   ],
+   "sources": [
+    "https://github.com/garrytan/gstack/tree/main/make-pdf",
+    "https://raw.githubusercontent.com/garrytan/gstack/main/make-pdf/SKILL.md",
+    "https://raw.githubusercontent.com/garrytan/gstack/HEAD/README.md"
+   ]
+  }
+ ]
+}
