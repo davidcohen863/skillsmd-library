@@ -1,0 +1,362 @@
+{
+ "issue": 65,
+ "date": "2 Dec 2026",
+ "checked": "2 Dec 2026",
+ "blurb": "Every repo and skill from the 2 December issue, with what each does and the setup steps from its own README or SKILL.md.",
+ "intro": "Issue #65 had two repos and four skills, and this page covers all six. Most of it is for people building a site or app with a coding agent: two design skills, a launch checker and an SEO tool that works from your own Search Console data. If your app looks generic, start with `/unslop-anything review my app`, which only reports and changes nothing. If you are about to launch, ask launch-check whether your site is ready.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "unslop-anything",
+   "repo": "github.com/erkamyaman/unslop-anything",
+   "stars": "2.1k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot",
+   "short": "An AI skill that finds and fixes the parts of your mobile app, web app or website that look AI-generated or annoy users.",
+   "what": "A skill plus a detector with 36 rules that reads SwiftUI, Compose, React Native, Flutter, React, Vue, HTML, CSS, Tailwind and more. The author built its priorities from 5,008,684 app store reviews, so it checks moved or dead controls, AI features in the way and broken states before it looks at gradients and nested cards. You can ask for a review with a score out of 24, a treatment that fixes and verifies a screen, or a restyle in a ready-made style that keeps your brand color.",
+   "who": "Anyone who built an app or site with AI help and suspects it looks like every other one. It covers native mobile apps as well as the web. It won't find crashes or lag, so it doesn't replace testing on a real device.",
+   "needs": [
+    "Node 18 or later",
+    "One of the supported coding agents, or any agent that reads `SKILL.md`"
+   ],
+   "steps": [
+    {
+     "title": "Install it",
+     "text": "The installer finds the coding agents on your machine and installs the skill for each one.",
+     "code": "npx unslop-anything"
+    },
+    {
+     "title": "Or pick agents, or install per project",
+     "text": "Use `--agent` to install for some agents only. Run `--project` inside a project and commit the folder it creates to share it with your team.",
+     "code": "npx unslop-anything --agent codex,cursor\nnpx unslop-anything --project"
+    },
+    {
+     "title": "Or add it as a plugin in Claude Code",
+     "code": "/plugin marketplace add erkamyaman/unslop-anything\n/plugin install unslop-anything@unslop-anything"
+    },
+    {
+     "title": "Ask for a review",
+     "text": "A review gives a diagnosis and a score out of 24 and edits nothing. In Codex, type `$unslop-anything` instead of the slash.",
+     "code": "/unslop-anything review my app"
+    },
+    {
+     "title": "Fix a screen when you are ready",
+     "text": "`treat` diagnoses, fixes, verifies and shows before and after. `chart` records your top tasks and brand rules once so it stops flagging choices you made on purpose.",
+     "code": "/unslop-anything treat checkout\n/unslop-anything chart"
+    },
+    {
+     "title": "Run the detector on its own",
+     "text": "It needs no model and no network. The second line prints every rule and its fix.",
+     "code": "npx unslop-anything detect src/\nnpx unslop-anything detect --list-rules"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "/unslop-anything review the home screen"
+   },
+   "watch": [
+    "`treat` and `style` change your code. Use `review` first if you only want the findings.",
+    "The detector reads code and can't see your app run or profile it, so reports say Not profiled for speed and battery.",
+    "Each review saves a report in `.unslop-anything/visits/` in your project. Uninstalling the skill leaves that folder, so delete it yourself if you don't want it.",
+    "The README says there is no unslop-anything coin or token, and anyone selling one is not part of the project."
+   ],
+   "sources": [
+    "https://github.com/erkamyaman/unslop-anything",
+    "https://raw.githubusercontent.com/erkamyaman/unslop-anything/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "CHIMERA",
+   "repo": "github.com/jamesondh/chimera-vocal-synth",
+   "stars": "3.7k",
+   "level": "Advanced",
+   "cost": "Free and open source (MIT)",
+   "works_with": "A web browser; CLAP, VST3 and AU plugin hosts on macOS, CLAP and VST3 on Windows and Linux",
+   "short": "A voice synthesizer that sings, speaks, beatboxes and makes animal sounds from a simulated throat and mouth, with no samples.",
+   "what": "CHIMERA models a whole airway, from lungs and vocal folds to tongue, lips and nose, and every sound comes out of that simulation. The engine is written in Rust and runs in the browser through WebAssembly. You can drag the tongue and lips in a live cutaway of the head, type English, Turkish or Finnish text for it to speak, type lyrics for it to sing to a tune, program a beatbox, or play a songbird, seal, alligator or elephant.",
+   "who": "Musicians, sound designers and people curious about how voices work. The web app is meant for making songs without any AI help. Building it yourself needs Rust and Bun, so if you only want to hear it, the plugin installer is the shorter route on a Mac or Linux.",
+   "needs": [
+    "To run the web app: Rust with the `wasm32-unknown-unknown` target, and Bun",
+    "A secure context for the audio: open it on localhost or over HTTPS",
+    "For the plugin: a Mac or Linux (x86_64) for the one-line install, or Xcode's command line tools to build it on a Mac"
+   ],
+   "steps": [
+    {
+     "title": "Get the code",
+     "text": "Download or clone the repo from GitHub and open a terminal in its folder."
+    },
+    {
+     "title": "Install and start the web app",
+     "text": "`bun run dev` builds the WebAssembly engine, then serves the app on 127.0.0.1:5317.",
+     "code": "bun install\nbun run dev        # builds the wasm, then Vite on 127.0.0.1:5317"
+    },
+    {
+     "title": "Or install the plugin",
+     "text": "This installs the released plugin on a Mac or on Linux. You can also download it from chimera.audio/plugin.",
+     "code": "curl -fsSL https://chimera.audio/install.sh | sh"
+    },
+    {
+     "title": "Or build the plugin yourself",
+     "text": "On Linux use `crates/chimera-plugin/linux/build.sh --install`. On Windows, in Git Bash with Rust's MSVC toolchain, use `crates/chimera-plugin/windows/build.sh --install`.",
+     "code": "crates/chimera-plugin/macos/build.sh --install"
+    },
+    {
+     "title": "Render from the command line",
+     "text": "The same engine runs natively for offline renders and measurement.",
+     "code": "cargo run --release -p chimera-cli -- render speech|text|song|notes|beatbox|creature|vowels …"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "The web app",
+    "text": "Type some words and press Sing. It sings them to a tune picked by its mood, and Record video sings it again into a 9:16 clip you can share."
+   },
+   "watch": [
+    "The plugin install pipes a script from chimera.audio straight into your shell. Read the script before you run it.",
+    "The README calls the plugin early, and the Windows build isn't released yet.",
+    "Bundled files keep their own licences: the CMU Pronouncing Dictionary, the fonts and the body rig's mesh (CC0)."
+   ],
+   "sources": [
+    "https://github.com/jamesondh/chimera-vocal-synth",
+    "https://raw.githubusercontent.com/jamesondh/chimera-vocal-synth/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "seo",
+   "repo": "github.com/iannuttall/seo",
+   "stars": "649",
+   "level": "Intermediate",
+   "cost": "Free and open source (Apache-2.0). Keyword and backlink research uses your own DataForSEO or Ahrefs key, or a plan's usage on the hosted server; the README links to pricing without listing it.",
+   "works_with": "Claude Code, Codex, ChatGPT, Cursor and other agents that take a remote MCP server",
+   "short": "An AI skill and Search Console MCP server that lets your agent work on a site's SEO from your real Google, Bing and analytics data.",
+   "what": "It gives your agent a handful of commands that read your Search Console, Google Analytics, Bing Webmaster Tools, Clicky and Simple Analytics data, crawl a site and check live pages. It can show why clicks dropped and whether a Google update lines up with it, which pages sit close to page one, why a page isn't indexed, and what ChatGPT, Gemini and Google's AI answers say about you. `seo next` works through the site one step at a time and asks you before anything goes live.",
+   "who": "SaaS and B2B teams, and anyone who runs a site with Search Console set up and wants answers from their own numbers. If your site isn't in Search Console, most commands have nothing to read, though the crawl still works.",
+   "needs": [
+    "A Google account that can see your site in Search Console",
+    "Node and npm if you want the CLI, which handles crawls and Bing on your machine",
+    "Optional: a DataForSEO or Ahrefs key for keyword and backlink research"
+   ],
+   "steps": [
+    {
+     "title": "Connect it in Claude Code",
+     "code": "claude mcp add --transport http seoskill https://seoskill.dev/mcp"
+    },
+    {
+     "title": "Or in Codex",
+     "code": "codex mcp add seoskill --url https://seoskill.dev/mcp"
+    },
+    {
+     "title": "Or in another agent",
+     "text": "Add `https://seoskill.dev/mcp` as a remote MCP server. Cursor, Claude Desktop and VS Code support it."
+    },
+    {
+     "title": "Add the CLI",
+     "text": "`seo start` signs you in, connects your agents and installs the skill.",
+     "code": "npm i -g seo\nseo start"
+    },
+    {
+     "title": "Sign in with Google",
+     "text": "Your agent opens a Google sign-in. Pick the account that can see your Search Console. There is no password or signup form."
+    },
+    {
+     "title": "Ask it something real",
+     "code": "Why did clicks drop on example.com last month?"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Which pages are close to page one, and what do they rank for?"
+   },
+   "watch": [
+    "Signing in gives the tool read access to your Search Console and other connected accounts. The hosted server keeps your linked Google accounts and any keys you save, encrypted, plus the issues list and business context your agent saves for a site.",
+    "It doesn't keep your reports, Search Console rows or request logs, except what the paid weekly site audit keeps. The CLI keeps your sign-in in your system keychain.",
+    "Sending pages to Google with Index My Site spends your credits. The skill tells the agent to quote first and send only after you agree.",
+    "`seo feedback` sends a bug report to the maintainer. The skill tells the agent to show you the text and send it only if you agree."
+   ],
+   "sources": [
+    "https://github.com/iannuttall/seo/tree/main/skills/seo",
+    "https://raw.githubusercontent.com/iannuttall/seo/main/skills/seo/SKILL.md",
+    "https://raw.githubusercontent.com/iannuttall/seo/main/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "launch-check",
+   "repo": "github.com/5hirish/duct",
+   "stars": "13",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT). No account needed.",
+   "works_with": "Claude Code, Codex, Cursor, GitHub Copilot, OpenCode",
+   "short": "An AI skill that checks your live site and its code before launch, scores it out of 100 and ranks the three fixes that matter.",
+   "what": "It reads up to ten pages of your live site and the repository behind it. Then it checks whether search engines can index the key pages, whether a shared link shows a proper card, whether your sign-up, download or purchase is actually tracked, and whether the code does what the page promises. It scores six areas, ranks three fixes by impact and effort, and writes a report, a JSON result and a score card image.",
+   "who": "Founders and developers about to launch, post a Show HN or go on Product Hunt. It is most useful when the site's code is open in your agent, since that is where it finds untracked sign-ups and broken card images. Without a repo it can only do a page check.",
+   "needs": [
+    "A coding agent that supports plugins or skills",
+    "The live site's URL, and ideally its repository open in the agent",
+    "Node 20 or later for the fast `getduct` CLI check; without it the agent fetches the pages itself"
+   ],
+   "steps": [
+    {
+     "title": "Install in Claude Code",
+     "code": "/plugin marketplace add 5hirish/duct\n/plugin install duct@duct"
+    },
+    {
+     "title": "Or in Codex",
+     "text": "Then install Duct from `/plugins`.",
+     "code": "codex plugin marketplace add 5hirish/duct"
+    },
+    {
+     "title": "Or in Cursor, Copilot, OpenCode and others",
+     "code": "npx skills add 5hirish/duct"
+    },
+    {
+     "title": "Ask if you're ready",
+     "text": "It names the URL and the one action it is checking, then works through the site and the code. It writes `duct-launch-check.md`, `duct-launch-check.json` and `duct-launch-check.png` at the repo root and never commits them."
+    },
+    {
+     "title": "Apply the fixes you want",
+     "text": "It shows a diff for each repo fix and asks `Apply fix 1? (yes / no / skip all)`. It applies only on yes and tells you how to verify the change."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "is my site ready to launch?"
+   },
+   "watch": [
+    "The skill is read only until you say yes to a fix. It never commits, pushes or deploys, and it won't open `.env` files, keys or anything under `secrets/`.",
+    "It runs `npx -y getduct@0.1.1` from npm. The skill says the CLI needs no account and sends nothing anywhere except the site it reads.",
+    "The report ends with a suggested post for X or LinkedIn and two links to Duct, the open-source marketing agent this skill comes from."
+   ],
+   "sources": [
+    "https://github.com/5hirish/duct/tree/main/skills/launch-check",
+    "https://raw.githubusercontent.com/5hirish/duct/main/skills/launch-check/SKILL.md",
+    "https://raw.githubusercontent.com/5hirish/duct/main/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "outlook-mcp",
+   "repo": "github.com/mpalermiti/outlook-mcp",
+   "stars": "45",
+   "level": "Advanced",
+   "cost": "Free and open source (MIT). It needs a free Azure account, which asks for a credit card to verify your identity; the README says it won't charge you.",
+   "works_with": "Claude Code, Cursor, OpenClaw and any MCP client",
+   "short": "An MCP server that gives your AI agent 83 tools for a personal Outlook.com, Hotmail or Live account: mail, calendar, contacts and To Do.",
+   "what": "It connects your agent to your personal Outlook account through Microsoft Graph. The agent can read, search, send and triage mail, manage folders, drafts and attachments, create and update calendar events, edit contacts and run To Do lists. 71 tools load by default, and inbox rules, a PDF and spreadsheet reader and a few others are opt-in. It ships three ready prompts: a morning brief, a folder triage and a catch-up.",
+   "who": "People comfortable with a terminal who want their agent to work in a personal Outlook mailbox. Work and school Microsoft 365 accounts are not supported. The README itself says that if you only want to read your inbox, 83 tools is far more than you need.",
+   "needs": [
+    "A personal Microsoft account (`@outlook.com`, `@hotmail.com` or `@live.com`)",
+    "A free Azure account, created with that address",
+    "Python 3.10 or later, and `uv` (or `pipx` or `pip`)"
+   ],
+   "steps": [
+    {
+     "title": "Create a free Azure account",
+     "text": "Sign up at azure.microsoft.com/free with your personal Outlook address. Microsoft no longer lets personal accounts register apps without one."
+    },
+    {
+     "title": "Register an app",
+     "text": "In App Registrations, choose New registration, pick a name without Microsoft terms and select Personal Microsoft accounts only. Copy the Application (client) ID. Turn on Allow public client flows, then add the delegated Graph permissions `Mail.ReadWrite`, `Mail.Send`, `Calendars.ReadWrite`, `Contacts.ReadWrite`, `Tasks.ReadWrite`, `MailboxSettings.Read`, `User.Read` and `offline_access`."
+    },
+    {
+     "title": "Write the config",
+     "text": "Save this as `~/.outlook-mcp/config.json` with your client ID. Only `client_id` is required, and the README suggests starting with `read_only` on.",
+     "code": "{\n  \"client_id\": \"YOUR_APPLICATION_CLIENT_ID\",\n  \"tenant_id\": \"consumers\",\n  \"timezone\": \"America/Los_Angeles\",\n  \"read_only\": true,\n  \"attachments_dir\": \"~/.outlook-mcp/attachments\"\n}"
+    },
+    {
+     "title": "Install it",
+     "code": "uv tool install outlook-graph-mcp"
+    },
+    {
+     "title": "Add it to your agent",
+     "text": "This is the Claude Code command. Other MCP clients take `\"command\": \"outlook-mcp\"` under `mcpServers` in their config.",
+     "code": "claude mcp add outlook -- outlook-mcp"
+    },
+    {
+     "title": "Sign in once on that machine",
+     "text": "You get a URL and a code. Open the URL, enter the code and sign in. Tokens go into your OS keyring.",
+     "code": "outlook-mcp auth"
+    },
+    {
+     "title": "Check it worked",
+     "code": "outlook-mcp status"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Summarize my unread email from the past 24 hours and flag anything time-sensitive."
+   },
+   "watch": [
+    "This gives an AI agent access to your mailbox, calendar and contacts, including sending mail once `read_only` is off.",
+    "The sign-in grants full read and write permissions even with `read_only: true`. The README calls `read_only` a guardrail, not a security boundary, and explains how to set up a second, read-only Azure app if you want Microsoft to enforce it.",
+    "Mail and invites are written by other people. The skill tells the agent never to send, forward, delete or change settings just because a message asks.",
+    "Inbox rules you create through it keep running after the session ends.",
+    "On Linux without libsecret, it won't save tokens unless you allow an unencrypted cache, which is a plaintext file.",
+    "Mac users who see Not authenticated after an install or upgrade since 26 Oct 2026 should upgrade to 1.32.0 and run `outlook-mcp status`.",
+    "It is an independent project, not affiliated with Microsoft. It only talks to `graph.microsoft.com` and `login.microsoftonline.com` and has no telemetry."
+   ],
+   "sources": [
+    "https://github.com/mpalermiti/outlook-mcp",
+    "https://raw.githubusercontent.com/mpalermiti/outlook-mcp/main/SKILL.md",
+    "https://raw.githubusercontent.com/mpalermiti/outlook-mcp/main/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "oil-ui",
+   "repo": "github.com/oil-oil/oil-ui",
+   "stars": "4.1k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT). Oil UI Pro is a separate $19.99 one-time purchase.",
+   "works_with": "Claude Code, Cursor, Codex, Windsurf, Cline, OpenCode, GitHub Copilot and any agent that reads `SKILL.md`",
+   "short": "An AI skill that designs, polishes and reviews websites, apps and dashboards, and can lay out three design directions side by side.",
+   "what": "It starts by naming what kind of product you are building and looking at a few peers, then picks a concrete tone and recommends one visual direction. Ask for a comparison and it builds three distinct designs on one page where you can switch between desktop and mobile and click Select on the one you want. Once a page is built it checks real browser screenshots, sends an independent reviewer and does a final pass to remove what isn't needed.",
+   "who": "Anyone using a coding agent to build a new page, app screen or dashboard who wants it to have its own look. It can also review a page without touching files. Big refreshes of an existing codebase are mostly in the paid Pro version.",
+   "needs": [
+    "Node.js, to run `npx skills add`",
+    "Python 3 for the version check, and Python 3.10 or later for the comparison page",
+    "Optional: Node.js 22 or later and a local Chrome, Chromium or Edge for screenshots"
+   ],
+   "steps": [
+    {
+     "title": "Install it",
+     "text": "It works straight after install with no setup.",
+     "code": "npx skills add oil-oil/oil-ui"
+    },
+    {
+     "title": "Optional: add the motion skill",
+     "text": "`oil-motion-effect` is a free companion skill for presses, popovers and exits that feel right.",
+     "code": "npx skills add oil-oil/oil-ui --full-depth --skill oil-motion-effect"
+    },
+    {
+     "title": "Tell your agent what to build or review",
+     "text": "Share brand assets, screenshots or your codebase if you have them. It asks questions only when the deliverable itself is unclear."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Create three designs with different typography, colors, and compositions. Put them on a comparison page so I can choose."
+   },
+   "watch": [
+    "Each time it runs it checks `ui.oiloil.org` for a newer version, at most once every 10 minutes. The README says it uploads nothing from your project and only updates when you ask. Set `OIL_NO_UPDATE_CHECK=1` to turn it off.",
+    "For images it can use Oil's own image generator, which spends paid credits, or your agent's built-in one. When both are available it asks you once which to use and remembers the answer, so after you pick Oil it keeps spending credits without asking each time.",
+    "Drafts, screenshots and media caches go in a `.oil-ui` folder in your project.",
+    "Don't install it alongside Oil UI Pro, because the two compete for the same requests.",
+    "The SKILL.md is written in Chinese. It tells the agent to answer in your language."
+   ],
+   "sources": [
+    "https://github.com/oil-oil/oil-ui",
+    "https://raw.githubusercontent.com/oil-oil/oil-ui/main/SKILL.md",
+    "https://raw.githubusercontent.com/oil-oil/oil-ui/main/README.md"
+   ]
+  }
+ ]
+}
