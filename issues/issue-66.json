@@ -1,0 +1,463 @@
+{
+ "issue": 66,
+ "date": "3 Dec 2026",
+ "checked": "4 Dec 2026",
+ "blurb": "Every repo and skill from the 3 December issue, with what each does and the setup steps from its own README or SKILL.md.",
+ "intro": "Issue #66 had five repos and four skills, and this page covers all nine. A lot of it is for people who make things with a coding agent: 3D models with Forma, fake-3D pixel sprites, and animated line-art scenes. PyBot is the easiest to try, with one clone and one command and nothing to install. If you run Home Assistant, install its best-practices skill before your agent writes another automation.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "Forma",
+   "repo": "github.com/wrong-nebula/forma",
+   "stars": "2.4k",
+   "level": "Intermediate",
+   "cost": "Free and open source (GPL-3.0-or-later)",
+   "works_with": "Any MCP client, any agent with a shell; the README names Claude Code, Cursor, Codex and ChatGPT's VM",
+   "short": "A small Rust 3D modeling engine your coding agent drives through a CLI or MCP server, as a stand-in for headless Blender.",
+   "what": "Forma replaces headless Blender's mesh modeling, booleans and preview rendering with one Rust binary of about 1.7 MB. Your agent writes a short pipe language (`box | bevel | shell | cut`) and Forma builds watertight meshes, renders a 4-view PNG without a GPU and exports `.glb`, `.stl`, `.obj`, `.3mf`, `.step` and more. It ships as a CLI, an npm package with WebAssembly and an MCP server with four tools.",
+   "who": "People who want an AI agent to build 3D parts or props from text, such as flanges, enclosures or game assets. Your agent writes the model as text, so you need to be happy describing shapes in code.",
+   "needs": [
+    "Node and npm for the npx route, or a Rust toolchain to build the native binary",
+    "An MCP client or a coding agent that can run shell commands"
+   ],
+   "steps": [
+    {
+     "title": "Try it with no install",
+     "text": "This builds a flange and writes a model, a PNG render and an SVG blueprint.",
+     "code": "npx -y forma-3d eval --strict --out flange.glb --render flange.png --draw flange.svg <<'EOF'\nflange = box(4, 2, 0.4)\n  | mat(\"brushed_steel\", color=(0.55, 0.68, 0.85), metallic=0.9, roughness=0.25)\n  | cut(cyl(0.5, 1))\n  | cut(cyl(0.25, 1), at=[(-1.4,-0.5,0), (-1.4,0.5,0), (1.4,-0.5,0), (1.4,0.5,0)])\nsection(flange, 0.0)\nEOF"
+    },
+    {
+     "title": "Add the MCP server to your agent",
+     "text": "It exposes four tools: `eval`, `inspect`, `tx` and `export`.",
+     "code": "{\n  \"mcpServers\": {\n    \"forma\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"-p\", \"forma-3d\", \"forma-3d-mcp\"]\n    }\n  }\n}"
+    },
+    {
+     "title": "Or build the native binary",
+     "code": "git clone https://github.com/wrong-nebula/forma.git\ncd forma\ncargo build --release"
+    },
+    {
+     "title": "Use the CLI from a shell agent",
+     "text": "`forma spec` prints a short language reference for the agent to read first.",
+     "code": "forma spec\nforma eval --strict --critique --out out.glb script.forma\nforma render --out preview.png script.forma"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal",
+    "text": "Run the flange example from step 1, then open `flange.png` to see the 4-view render."
+   },
+   "watch": [
+    "GPL-3.0-or-later licence. Check it before you bundle Forma into closed software.",
+    "`.step` export is faceted: planar faces only, no analytic cylinders or NURBS.",
+    "`.blend` export needs the optional Blender bridge."
+   ],
+   "sources": [
+    "https://github.com/wrong-nebula/forma",
+    "https://raw.githubusercontent.com/wrong-nebula/forma/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "sprite-stacking",
+   "repo": "github.com/danielwh2/sprite-stacking",
+   "stars": "1.4k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Claude Code, Codex, Cursor, OpenCode, Gemini CLI, Pi",
+   "short": "An AI skill that turns four pixel art views of an object into a fake-3D sprite you can spin.",
+   "what": "You give it top, side, front and back views in one row. It keeps a voxel only where all four views cover it, cuts the result into flat layers and stacks them so the object turns like a 3D model. It also writes a standalone HTML viewer with a turntable, scene and play modes, and exports a 16-direction sprite sheet.",
+   "who": "Indie game makers and pixel artists who want rotatable props without real 3D. If you have no image generator, the agent draws the views itself in a short Python script.",
+   "needs": [
+    "Node 22.20 or later for the skills installer",
+    "Python 3 with Pillow and NumPy"
+   ],
+   "steps": [
+    {
+     "title": "Install the skill",
+     "text": "It installs to the current project. Add `-g` for every project, or `-a claude-code` (or `codex`, `cursor` and so on) to pick an agent.",
+     "code": "npx skills add danielwh2/sprite-stacking"
+    },
+    {
+     "title": "Or copy the folder by hand",
+     "text": "Copy `skills/sprite-stacking` into `~/.claude/skills/` for Claude Code, or `~/.agents/skills/` for Codex, Cursor, OpenCode, Gemini CLI and Pi."
+    },
+    {
+     "title": "Install the Python libraries",
+     "code": "pip install pillow numpy"
+    },
+    {
+     "title": "Ask your agent for a sprite",
+     "text": "The agent runs the slicer for you. You can also run it yourself on a 4-view sheet.",
+     "code": "python3 skills/sprite-stacking/scripts/views_to_slices.py views.png slices.png \\\n  --slices 36 --preview check.png --html viewer.html"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Make a rotatable pixel art car."
+   },
+   "watch": [
+    "The skill runs Python scripts on your machine to carve and render the sprites."
+   ],
+   "sources": [
+    "https://github.com/danielwh2/sprite-stacking",
+    "https://raw.githubusercontent.com/danielwh2/sprite-stacking/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "line-art-animation",
+   "repo": "github.com/JDhruv14/line-art-animation",
+   "stars": "1.5k",
+   "level": "Intermediate",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Codex, Claude Code, GitHub Copilot CLI, VS Code, Cursor, Gemini CLI",
+   "short": "An AI skill and small TypeScript library for animated ink-style SVG figures that walk and react, in scenes that go from day to night.",
+   "what": "A plugin with a skill and a local MCP server, plus four TypeScript modules for ink strokes, a walk and run solver, springs and wind, and a time-of-day palette. Everything is drawn live in SVG, so it stays sharp at any size and responds to the pointer. The repo includes a simple walker example and a full village scene, and scripts to render video or match a reference clip.",
+   "who": "Front-end developers and designers who want hand-inked looking animation on a web page. You need to be comfortable with Node and a terminal. Rendering video also needs Chrome and FFmpeg.",
+   "needs": [
+    "Node 22.18 or later on your agent client's PATH",
+    "Chrome or Chromium for frame capture, and FFmpeg for video and clip analysis"
+   ],
+   "steps": [
+    {
+     "title": "Clone the repo",
+     "text": "Download or clone the repository and run the next commands from its root folder."
+    },
+    {
+     "title": "Install the plugin in Claude Code",
+     "text": "For a one-session preview, use `claude --plugin-dir \"$PWD\"` instead.",
+     "code": "claude plugin marketplace add \"$PWD\"\nclaude plugin install line-art-animation@line-art-animation-kit"
+    },
+    {
+     "title": "Or install it in Codex",
+     "code": "codex plugin marketplace add \"$PWD\"\ncodex plugin add line-art-animation@line-art-animation-kit"
+    },
+    {
+     "title": "Or in Gemini CLI",
+     "text": "Restart Gemini CLI afterwards. The README also covers Copilot CLI, VS Code and Cursor.",
+     "code": "gemini extensions install \"$PWD\""
+    },
+    {
+     "title": "Run the examples",
+     "text": "This opens the walker and village scenes at http://localhost:5173.",
+     "code": "npm install\nnpm run dev        # http://localhost:5173"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent, in a new session",
+    "text": "Make a line-art animation of a bakery at dawn with a baker carrying trays."
+   },
+   "watch": [
+    "The bundled MCP server runs locally over stdio and needs no credentials or network.",
+    "The capture script drives headless Chrome over the DevTools protocol."
+   ],
+   "sources": [
+    "https://github.com/JDhruv14/line-art-animation",
+    "https://raw.githubusercontent.com/JDhruv14/line-art-animation/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "PyBot",
+   "repo": "github.com/huggingface/pybot",
+   "stars": "1.3k",
+   "level": "Beginner",
+   "cost": "Free and open source (Apache 2.0)",
+   "works_with": "Python 3.8 or later",
+   "short": "A chatbot in plain Python with no model weights and no training, written by a swarm of AI agents at Hugging Face.",
+   "what": "Hugging Face had over 1,000 agents write a chatbot out of if-else branches, regex patterns and lookup tables. After more than 5,000 versions it reached a 26% win rate on SmolTalkBench, about level with SmolLM-360M-Instruct. The result is around 640,000 lines of Python that answer everyday questions and remember what you said in the chat.",
+   "who": "Anyone curious how far rules alone can go, and people who study agent swarms or chatbot history. It is an experiment, so don't expect an LLM-level assistant.",
+   "needs": [
+    "Python 3.8 or later. No packages and no model download."
+   ],
+   "steps": [
+    {
+     "title": "Clone it and start a chat",
+     "text": "It takes a few seconds to start because Python loads about 640,000 lines. Type `/reset` for a new conversation and `/exit` to quit.",
+     "code": "git clone https://github.com/huggingface/pybot\ncd pybot\npython -m pybot"
+    },
+    {
+     "title": "Ask one question, or pipe messages in",
+     "code": "python -m pybot -p \"Why do onions make you cry?\"\necho \"how long should i boil an egg\" | python -m pybot"
+    },
+    {
+     "title": "See which module answered",
+     "text": "`-v` shows the module behind each reply and how long it took.",
+     "code": "python -m pybot -v"
+    },
+    {
+     "title": "Install a pybot command",
+     "text": "Run this in the clone to get a `pybot` command you can use from anywhere.",
+     "code": "pip install ."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal",
+    "text": "python -m pybot -p \"Why do onions make you cry?\""
+   },
+   "watch": [
+    "Replies come from rules and a fixed knowledge base the agents wrote, so facts can be wrong or missing.",
+    "You can also try it in the browser on Hugging Face Spaces without installing anything."
+   ],
+   "sources": [
+    "https://github.com/huggingface/pybot",
+    "https://raw.githubusercontent.com/huggingface/pybot/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Arke",
+   "repo": "github.com/Koimsurai/Arke",
+   "stars": "3.4k",
+   "level": "Beginner",
+   "cost": "Free and open source (AGPL-3.0)",
+   "works_with": "Windows 10 and 11 (x64 and ARM64)",
+   "short": "A fast file explorer for Windows, written in Rust, that stays responsive in huge folders and finds files across the whole disk as you type.",
+   "what": "Arke replaces File Explorer with a GPU-rendered app in one small exe. Listing, sorting, search and file operations run off the UI thread, so an unreachable network share doesn't freeze the window. It has vertical tabs, split panes, Quick Look previews, a whole-disk file name index and a fast Recycle Bin delete.",
+   "who": "Windows users who work in many folders at once or wait on File Explorer a lot. It is Windows only.",
+   "needs": [
+    "Windows 10 or 11",
+    "Scoop, if you want it to handle updates"
+   ],
+   "steps": [
+    {
+     "title": "Download it",
+     "text": "From the Releases page, take the portable `arke-<version>.exe` or the installer `arke-<version>-setup.exe`. On ARM64 PCs use the `-arm64` files. The installer needs no admin rights for a single-user install."
+    },
+    {
+     "title": "Or install with Scoop",
+     "text": "Scoop then keeps it up to date with `scoop update arke`.",
+     "code": "scoop bucket add arke https://github.com/Koimsurai/scoop-bucket\nscoop install arke/arke"
+    },
+    {
+     "title": "Search the whole computer",
+     "text": "Press Ctrl+K and start typing a file name. Filters like `ext:pdf dm:7d` narrow the results."
+    },
+    {
+     "title": "Turn on live search updates if you want them",
+     "text": "Settings › Search › Live updates installs a small Windows service, with admin approval. It reads the file table and change journal, never file contents."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Arke",
+    "text": "Press Ctrl+K and search the whole computer for `size:>10mb ext:pdf`."
+   },
+   "watch": [
+    "Builds aren't code-signed yet, so SmartScreen may ask for confirmation the first time.",
+    "The optional search service and the \"Open folders in Arke\" setting change the registry and ask for admin approval. Turning the setting off puts the old values back.",
+    "On PCs where Windows sends Win+E straight to File Explorer, Arke takes Win+E with a keyboard hook. It reacts only to E with a Windows key held and records nothing.",
+    "Arke checks GitHub for updates about once an hour. The README also says updates download quietly in the background and install on the next restart.",
+    "No telemetry. `arke --uninstall` or Settings › About › Remove Arke from this PC removes it."
+   ],
+   "sources": [
+    "https://github.com/Koimsurai/Arke",
+    "https://raw.githubusercontent.com/Koimsurai/Arke/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "nextcrm",
+   "repo": "github.com/pdovhomilja/nextcrm-app",
+   "stars": "746",
+   "level": "Advanced",
+   "cost": "Free and open source (MIT). You host NextCRM yourself.",
+   "works_with": "Any MCP client; the README names Claude and Cursor",
+   "short": "Lets your AI agent read and update a self-hosted NextCRM: accounts, contacts, leads, deals, campaigns, projects and reports.",
+   "what": "The skill documents every tool on NextCRM's built-in MCP server, over 100 of them, plus common workflows such as building a prospecting campaign or tracking a deal pipeline. NextCRM itself is an open-source CRM you run on your own server with PostgreSQL. The agent connects with a personal API token and gets the same permissions as that user.",
+   "who": "Teams who already run NextCRM, or want to, and would like an agent to handle CRM chores. If you use a hosted CRM, this won't connect to it.",
+   "needs": [
+    "A running NextCRM instance (the quick start uses Docker Compose)",
+    "A NextCRM API token from Profile → Developer → API Tokens",
+    "OpenAI and Firecrawl API keys if you want the enrichment tools"
+   ],
+   "steps": [
+    {
+     "title": "Run NextCRM",
+     "text": "Set `ADMIN_EMAIL` in `.env` to an address you can read. Sign-in is passwordless with a one-time code by email.",
+     "code": "git clone https://github.com/pdovhomilja/nextcrm-app.git\ncd nextcrm-app\ncp .env.docker .env      # set ADMIN_EMAIL to an address you can read\ndocker compose up -d     # then open http://localhost:3000"
+    },
+    {
+     "title": "Create an API token",
+     "text": "In the app, go to Profile → Developer → API Tokens. Tokens start with `nxtc__` and are shown only once."
+    },
+    {
+     "title": "Add the MCP server to your agent",
+     "text": "Replace the URL with your instance and the token with yours.",
+     "code": "{\n  \"mcpServers\": {\n    \"nextcrm\": {\n      \"type\": \"http\",\n      \"url\": \"https://your-nextcrm.com/api/mcp/mcp\",\n      \"headers\": { \"Authorization\": \"Bearer nxtc__your_token_here\" }\n    }\n  }\n}"
+    },
+    {
+     "title": "Add the skill",
+     "text": "The same Developer tab has a Download SKILL.md button. Add that file to your agent's skills."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Research a company and create an account for it: check it doesn't exist yet, create the account, add key contacts and log the research as a note."
+   },
+   "watch": [
+    "The token lets the agent create, update and delete CRM records with your role's permissions. Admin and manager tokens see all records.",
+    "The campaign tools can send email campaigns (manager or admin only). Check what the agent is about to send.",
+    "Deletes are soft and can be restored from the admin audit log.",
+    "Enrichment sends contact and company data to OpenAI and Firecrawl and needs their API keys.",
+    "Keep the token secret. It goes in your MCP config as a Bearer header."
+   ],
+   "sources": [
+    "https://raw.githubusercontent.com/pdovhomilja/nextcrm-app/main/public/SKILL.md",
+    "https://raw.githubusercontent.com/pdovhomilja/nextcrm-app/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "stock-api",
+   "repo": "github.com/zhangxiangliang/stock-api",
+   "stars": "2.0k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Any agent that can run `npx`; MCP clients",
+   "short": "Gets live stock quotes and candlestick history for US, Hong Kong and China A-share markets, and finds a ticker from a company name.",
+   "what": "The skill tells your agent how to run the `stock-api` CLI, which prints JSON. It can get one or several quotes, K-line history by day, week or month, and search for a code by company name. It pulls data from Tencent, Sina and Eastmoney and falls back to the next one if a source fails.",
+   "who": "Anyone who wants quick market data in a chat with their agent, or a developer building a small stock tool. It is not for trading systems: the author makes no promise about accuracy or uptime.",
+   "needs": [
+    "Node.js 18 or later"
+   ],
+   "steps": [
+    {
+     "title": "Point your agent at the skill",
+     "text": "The README says you can send this to any AI tool and it will know how to use stock-api after reading it.",
+     "code": "请阅读 https://raw.githubusercontent.com/zhangxiangliang/stock-api/main/SKILL.md\n然后用 stock-api 回答我的股票问题。"
+    },
+    {
+     "title": "Or add it as an MCP server",
+     "text": "Tools: `get_stock`, `get_stocks`, `get_klines`, `search_stocks` and `inspect_stock`.",
+     "code": "{\n  \"mcpServers\": {\n    \"stock-api\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"stock-api\", \"mcp\"]\n    }\n  }\n}"
+    },
+    {
+     "title": "Or run the CLI yourself",
+     "text": "Codes use a market prefix: `SH` or `SZ` for China, `HK` for Hong Kong, `US` for the US.",
+     "code": "npx stock-api get-stock SH510500\nnpx stock-api get-stocks SH510500 SZ000651\nnpx stock-api get-klines SH600519 --period week --count 20"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Ask for the stock code of 格力电器 and its latest quote. The skill searches first with `npx stock-api search-stocks 格力电器`, then fetches the quote."
+   },
+   "watch": [
+    "Data comes from third-party public quote services. The author doesn't guarantee accuracy, completeness, timeliness or availability, and it is not investment advice.",
+    "Check those services' terms before commercial, high-frequency or production use.",
+    "Eastmoney's search can fail from some networks outside China. The default `auto` source falls back to Tencent and Sina.",
+    "The main README is in Chinese. There is an English version in `README.EN.md`."
+   ],
+   "sources": [
+    "https://raw.githubusercontent.com/zhangxiangliang/stock-api/main/SKILL.md",
+    "https://raw.githubusercontent.com/zhangxiangliang/stock-api/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "home-assistant-best-practices",
+   "repo": "github.com/homeassistant-ai/skills",
+   "stars": "1.0k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and other agents that read the Agent Skills standard",
+   "short": "Teaches your AI agent Home Assistant's best practices before it writes automations, scripts, scenes or dashboards.",
+   "what": "A decision workflow and a table of common mistakes, with reference files the agent loads when a task needs them. It steers the agent to native triggers, conditions and helpers instead of Jinja templates, to `entity_id` instead of `device_id`, and to the right automation mode. It also covers dashboards, blueprints, backups, AppDaemon and safe renaming of entities.",
+   "who": "Anyone who asks an agent to write Home Assistant config. If you don't use Home Assistant, it does nothing for you.",
+   "needs": [
+    "Node.js 22.20 or later for the skills installer",
+    "A Home Assistant setup to apply the config to"
+   ],
+   "steps": [
+    {
+     "title": "Install the skill",
+     "text": "It installs into the current project. Add `-g` to install it for all projects. Update later with `npx skills update`.",
+     "code": "npx skills add homeassistant-ai/skills"
+    },
+    {
+     "title": "Or install it as a Claude Code plugin",
+     "text": "Run each command separately inside Claude Code, then run `/reload-plugins` or restart.",
+     "code": "/plugin marketplace add homeassistant-ai/skills\n/plugin install home-assistant-skills@home-assistant-skills"
+    },
+    {
+     "title": "Or add it in Claude Desktop or claude.ai",
+     "text": "Turn on code execution under Settings → Capabilities. Then go to Customize → Plugins → Add → Add marketplace → Add from a repository, enter `homeassistant-ai/skills` and sync."
+    },
+    {
+     "title": "Ask for an automation",
+     "text": "The skill loads on its own when the agent works on Home Assistant config. You don't need to call it."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Create an automation that turns on the hallway light when motion is detected and turns it off five minutes after the motion stops."
+   },
+   "watch": [
+    "If the agent can drive a browser on your Home Assistant UI, the skill tells it to show you the exact change and wait for your OK before saving.",
+    "Some advice depends on your Home Assistant version. The agent reads the version first, or assumes a current release and names the older fallback.",
+    "In Claude Code, auto-update is off by default for third-party marketplaces."
+   ],
+   "sources": [
+    "https://raw.githubusercontent.com/homeassistant-ai/skills/main/skills/home-assistant-best-practices/SKILL.md",
+    "https://raw.githubusercontent.com/homeassistant-ai/skills/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "awesome-chatgpt-search",
+   "repo": "github.com/taishi-i/awesome-ChatGPT-repositories",
+   "stars": "3.4k",
+   "level": "Beginner",
+   "cost": "Free (the list is CC0-1.0)",
+   "works_with": "Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and other agents the skills CLI supports",
+   "short": "Searches a curated list of 2,500+ open-source ChatGPT and LLM repos from inside your coding agent.",
+   "what": "The skill bundles the awesome-ChatGPT-repositories list as data files and greps them for your query. It ranks matches by relevance, stars and a quality score, then gives you the top 10 and a short table of which repo fits which use case. You can filter by category or programming language and search in any language.",
+   "who": "Developers looking for an open-source tool for RAG, agents, chatbots, fine-tuning or similar AI work. It only knows what is in the list, so it won't find brand-new projects.",
+   "needs": [
+    "A coding agent that can run shell commands (the skill uses grep)",
+    "Node.js for the `npx skills` route"
+   ],
+   "steps": [
+    {
+     "title": "Install in Claude Code",
+     "text": "Run these inside Claude Code.",
+     "code": "/plugin marketplace add taishi-i/awesome-ChatGPT-repositories\n/plugin install awesome-chatgpt-search@awesome-chatgpt-repositories\n/reload-plugins"
+    },
+    {
+     "title": "Or install in Codex",
+     "text": "Run these in your terminal, then start a new Codex session.",
+     "code": "codex plugin marketplace add taishi-i/awesome-ChatGPT-repositories\ncodex plugin add awesome-chatgpt-search@awesome-chatgpt-repositories"
+    },
+    {
+     "title": "Or install for other agents",
+     "text": "Update later with `npx skills update awesome-chatgpt-search`.",
+     "code": "npx skills add taishi-i/awesome-ChatGPT-repositories"
+    },
+    {
+     "title": "Search",
+     "text": "With the plugin, use `/awesome-chatgpt-search:search`. With `npx skills`, use `/awesome-chatgpt-search`. In Codex, start with `$` instead of `/`.",
+     "code": "/awesome-chatgpt-search:search RAG retrieval\n/awesome-chatgpt-search:search category:CLIs agent\n/awesome-chatgpt-search:search list categories"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "/awesome-chatgpt-search:search language:Python langchain"
+   },
+   "watch": [
+    "Star counts and descriptions are snapshots from the list. The skill doesn't check the web unless you ask it to.",
+    "If the agent can't run shell commands, the skill can't read its data and links you to the GitHub list instead."
+   ],
+   "sources": [
+    "https://raw.githubusercontent.com/taishi-i/awesome-ChatGPT-repositories/main/skills/awesome-chatgpt-search/SKILL.md",
+    "https://raw.githubusercontent.com/taishi-i/awesome-ChatGPT-repositories/HEAD/README.md"
+   ]
+  }
+ ]
+}
