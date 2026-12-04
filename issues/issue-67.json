@@ -1,0 +1,181 @@
+{
+ "issue": 67,
+ "date": "4 Dec 2026",
+ "checked": "4 Dec 2026",
+ "blurb": "Every repo from the 4 December issue, with what each does and the setup steps from its own README.",
+ "intro": "Issue #67 had three repos, and this page covers all three. They don't share an audience: one is a coding agent harness, one runs a WordPress site without PHP, and one manages a school computer lab on NixOS. If you use a coding agent with a frontier model every day, Freehand is the one to try first, in a container.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "Freehand",
+   "repo": "github.com/microsoft/FreeHand",
+   "stars": "1.4k",
+   "level": "Intermediate",
+   "cost": "Free and open source (MIT). You pay for the model through a ChatGPT Plus or Pro plan or an API key.",
+   "works_with": "OpenAI, Anthropic, GitHub Copilot (experimental), any OpenAI-compatible API",
+   "short": "A coding agent harness from Microsoft that gives the model one bash tool, a short prompt and control over its own context.",
+   "what": "Freehand is an agent harness. It gives a frontier model a description of about 200 words, one `bash` tool and control over what stays in its context. After each turn the model sees a meter with context size, tokens, cost and time. You can use it in the terminal, in a browser window with `freehand web`, or in a desktop app that is in beta.",
+   "who": "People who already work with a coding agent and a frontier model and want to compare harnesses. The README says that with weaker models the first-party harnesses still do better, so if you run a smaller model, skip it. It is alpha software.",
+   "needs": [
+    "macOS or Linux (the CLI and web interface also run in Linux under WSL2; native Windows is coming)",
+    "Python 3.10 or later if you install from PyPI",
+    "A ChatGPT Plus or Pro plan, or an OpenAI or Anthropic API key"
+   ],
+   "steps": [
+    {
+     "title": "Install it",
+     "text": "The script installs uv if it is missing, then Freehand with its own Python 3.12. Read the script before you run it.",
+     "code": "curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh"
+    },
+    {
+     "title": "Or install from PyPI",
+     "code": "pip install freehand-ai\n# or: uv tool install freehand-ai"
+    },
+    {
+     "title": "Sign in",
+     "text": "Plain `freehand login` continues with ChatGPT. For an API key, name the provider. To use Anthropic, start with `freehand --provider anthropic`.",
+     "code": "freehand login\nfreehand login openai\nfreehand login anthropic"
+    },
+    {
+     "title": "Start a session in your project",
+     "text": "`-c` continues the last session in that folder.",
+     "code": "cd your/project\nfreehand\nfreehand -c"
+    },
+    {
+     "title": "Run one task without the chat",
+     "text": "Activity goes to stderr and the final summary to stdout. `freehand web` opens the same sessions in a browser window.",
+     "code": "freehand -p \"fix the failing test\"\nfreehand web"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal, in a project folder",
+    "text": "freehand -p \"fix the failing test\""
+   },
+   "watch": [
+    "Freehand has no sandbox and no approval prompt. The model's commands run as you, with your files, network, credentials and environment variables. The README says to use a container or VM for code you do not trust.",
+    "The install script is piped straight into a shell. Read it first.",
+    "The README calls it alpha.",
+    "Model use costs money through your plan or API key. Freehand shows the cost after every turn.",
+    "No telemetry. It talks only to the model service and MCP servers you set up. In the web and desktop interfaces, links in replies load site icons from Google's favicon service.",
+    "Desktop installers are unsigned previews. On macOS you clear the quarantine flag by hand before opening the app."
+   ],
+   "sources": [
+    "https://github.com/microsoft/FreeHand",
+    "https://raw.githubusercontent.com/microsoft/FreeHand/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "HyScribe",
+   "repo": "github.com/hyscaler/HyScribe",
+   "stars": "224",
+   "level": "Advanced",
+   "cost": "Free and open source (AGPL-3.0-or-later)",
+   "works_with": "Linux (x86_64, arm64); macOS and Windows from the release after v0.1.0; Docker",
+   "short": "Serves an existing WordPress site from one Rust binary, with no PHP and no change to the database.",
+   "what": "You point the `hyscribe` binary at a WordPress database and its `wp-content` folder, answer a short setup wizard, and one native process serves the site. Nothing is migrated and PHP WordPress can still read the database, so you can switch back. Plugins run as sandboxed WebAssembly packages instead of PHP.",
+   "who": "People who run WordPress 7.0 or 7.1 sites, care about PHP security and are happy to test early software on a copy of a site. If your site depends on PHP plugins or a classic theme, wait: PHP plugins never run and no popular plugin is ported yet.",
+   "needs": [
+    "Linux on x86_64 or arm64 (macOS 11+ and Windows 10+ from the release after v0.1.0)",
+    "A copy of a WordPress 7.0 or 7.1 site's database (MariaDB or MySQL) and its `wp-content` folder",
+    "Or Docker, to try it on a new site"
+   ],
+   "steps": [
+    {
+     "title": "Download a release and check it",
+     "text": "Swap `linux-amd64` for `linux-arm64`, `darwin-arm64` or `darwin-amd64` to match your machine. The `gh attestation` line needs the GitHub CLI.",
+     "code": "curl -fLO https://github.com/hyscaler/HyScribe/releases/latest/download/hyscribe-latest-linux-amd64.tar.gz\ncurl -fLO https://github.com/hyscaler/HyScribe/releases/latest/download/SHA256SUMS.txt\nsha256sum -c SHA256SUMS.txt --ignore-missing    # macOS: shasum -a 256 -c SHA256SUMS.txt --ignore-missing\ngh attestation verify hyscribe-latest-linux-amd64.tar.gz --repo hyscaler/HyScribe"
+    },
+    {
+     "title": "Unpack and start it",
+     "text": "Then finish setup in the browser and point it at your copied site.",
+     "code": "tar -xzf hyscribe-latest-linux-amd64.tar.gz && cd hyscribe\n./hyscribe service start"
+    },
+    {
+     "title": "Or try a fresh site with Docker",
+     "text": "This starts HyScribe with MariaDB beside it and prints a setup secret.",
+     "code": "curl -fLO https://raw.githubusercontent.com/hyscaler/HyScribe/main/docker/compose.yaml\nprintf 'DB_PASSWORD=%s\\n' \"$(openssl rand -hex 24)\" > .env\ndocker compose up -d\ndocker compose cp hyscribe:/hyscribe/logs/setup-secret . && cat setup-secret"
+    },
+    {
+     "title": "Finish setup in the browser",
+     "text": "Open `http://127.0.0.1:8080/`, enter the secret and tick \"This is a new site\". The database host is `db`, the name and user are `wordpress`, and the password is the one in `.env`."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your browser, after setup",
+    "text": "Log in at `/hs-login` with an existing account and open hs-admin at `/hs-admin/` to edit a post. To go back, stop HyScribe and start PHP WordPress on the same database."
+   },
+   "watch": [
+    "The README says it is not production ready: no external security audit yet, parts of hs-admin and the REST API answer `501 Not Implemented`, and behaviour may change. Try it on a copy of a site and keep backups.",
+    "WordPress PHP plugins never run. A site on a theme other than the four built-in block themes is served with Twenty Twenty-Five for now.",
+    "Multisite, XML-RPC and database TLS are not supported yet.",
+    "The macOS binary is not signed by Apple yet."
+   ],
+   "sources": [
+    "https://github.com/hyscaler/HyScribe",
+    "https://raw.githubusercontent.com/hyscaler/HyScribe/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Nixorium",
+   "repo": "github.com/giovantenne/nixorium",
+   "stars": "214",
+   "level": "Advanced",
+   "cost": "Community Edition is free and open source (MIT). Assistant is an optional paid add-on.",
+   "works_with": "NixOS; optional agent skills for Codex, OpenCode, Claude Code and Pi",
+   "short": "Runs a room of Linux PCs like one machine: one controller installs and updates every student PC over the local network.",
+   "what": "One PC in the room, the controller, keeps a single description of the lab: computers, accounts, software and the student desktop. It installs and updates every student PC over the local network, so the student PCs need no Internet of their own. Each PC boots from its own disk and returns to a clean desktop at every boot, and teachers get a classroom view of every screen.",
+   "who": "School IT staff and teachers who run a computer lab and are comfortable erasing and reinstalling PCs. A teacher wrote it and it has been in daily use in school labs since 2024. If you only manage one or two personal machines, it is more than you need.",
+   "needs": [
+    "Two 64-bit UEFI PCs you can erase, or two virtual machines",
+    "A USB stick with the official NixOS ISO (Minimal or Graphical)",
+    "Internet on the controller and a wired network between the PCs",
+    "For network install: UEFI network boot on the clients and permission to run ProxyDHCP beside the existing DHCP server"
+   ],
+   "steps": [
+    {
+     "title": "Install the controller",
+     "text": "Boot the NixOS ISO in UEFI mode with Internet access and run this. The script asks for keyboard, time zone, accounts, passwords, a software profile and the disk, and erases the disk only after you type `ERASE`. Read the script first.",
+     "code": "curl -fsSL https://nixorium.org/install.sh | bash"
+    },
+    {
+     "title": "Configure the lab",
+     "text": "Reboot, sign in as `admin` and open Nixorium from the dock. In Installation, choose Network boot (PXE) or USB over SSH. The first time, the guided flow asks for the lab settings, creates the keys and prepares the clients.",
+     "code": "nixorium"
+    },
+    {
+     "title": "Back up the lab",
+     "text": "Optional but recommended: Maintenance → Back up lab, to an encrypted file or a private Git repository. Keep the passphrase somewhere separate."
+    },
+    {
+     "title": "Install one client",
+     "text": "Start it from the network or from the NixOS ISO and follow the controller. The disk is erased after you type `ERASE`."
+    },
+    {
+     "title": "Check it, then do the rest",
+     "text": "Boot the client from its disk, try the student session, a reboot and an update from Computers → Update computers. Then install the other PCs."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent, in the lab's private repository",
+    "text": "Use nixorium-maintainer to prepare a Firefox proposal for all computers without changing the deployment."
+   },
+   "watch": [
+    "Installation erases the disk you confirm on each PC. Back up anything you need first.",
+    "The controller install pipes a download straight into bash. Read the script first.",
+    "The classroom view lets teachers see and take control of student screens, lock them and collect files. Students see GNOME's screen-sharing indicator while it is open. Screens are shown, not recorded, and nothing leaves the lab network.",
+    "Assistant is a paid subscription that sends requests to a commercial AI model. It is offered in the admin menu by default.",
+    "Each release is tested on virtual machines. Start with one controller and one client on your own hardware.",
+    "The bundled agent skills are instructions, not a sandbox. The README says not to rely on them to limit an agent that has root access."
+   ],
+   "sources": [
+    "https://github.com/giovantenne/nixorium",
+    "https://raw.githubusercontent.com/giovantenne/nixorium/HEAD/README.md"
+   ]
+  }
+ ]
+}
