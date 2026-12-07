@@ -1,0 +1,432 @@
+{
+ "issue": 70,
+ "date": "7 Dec 2026",
+ "checked": "7 Dec 2026",
+ "blurb": "Every repo and skill from the 7 December issue, with what each does and the setup steps from its own README or SKILL.md.",
+ "intro": "Issue #70 had five repos and three skills, and this page covers all eight. Most of it is for people who already work with a coding agent: workspace design, UI skills, a browser for agents, a paid tool catalog and a Spree store skill. There is also a Blender add-on, a game builder for learning and a local inference engine for Blackwell GPUs. icm-architect is the easiest to start with. It's one folder you drop into your agent's skills directory.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "icm-architect",
+   "repo": "github.com/RinDig/icm-architect",
+   "stars": "7.8k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Codex, Gemini CLI, Hermes Agent, Claude Code, Cursor, GitHub Copilot and other agents that read SKILL.md",
+   "short": "An AI skill that turns a process or idea into a folder workspace an agent can run, or reshapes an existing folder into one.",
+   "what": "ICM (Interpretable Context Methodology) uses folder structure in place of orchestration code. Numbered folders set the order, the folder tree scopes context and plain markdown files hold state. The skill has two modes. Build turns your description of a process into the smallest workspace that fits. Restructure audits an existing folder, repo or vault, proposes a migration map for you to approve, then migrates and checks it.",
+   "who": "People who run the same multi-step work with an agent again and again, such as a pipeline, a record library or a knowledge bundle, and want it in plain folders anyone can read. If you only ask your agent one-off questions, you don't need it.",
+   "needs": [
+    "A coding agent or AI app that can load a skill folder",
+    "Python 3 only if you want the optional helper scripts"
+   ],
+   "steps": [
+    {
+     "title": "Get the folder",
+     "text": "Take the `icm-architect` folder from the repo and keep that name. A skill's name must match its folder."
+    },
+    {
+     "title": "Put it where your agent looks",
+     "text": "Codex: `~/.agents/skills/` or `.agents/skills/` in a repo. Gemini CLI: `~/.gemini/skills/` or `~/.agents/skills/`. Claude Code: `~/.claude/skills/` or `.claude/skills/` in a project. Hermes Agent: `~/.hermes/skills/`. Cursor, GitHub Copilot and other clients: that client's skills folder. One copy in `~/.agents/skills/` serves Codex and Gemini CLI."
+    },
+    {
+     "title": "Or upload it to a chat app",
+     "text": "For the Claude apps, zip the folder with the folder itself as the zip root and upload it under Customize → Skills. Any other agent or model: give it the folder and say \"use this skill\"."
+    },
+    {
+     "title": "Ask for a workspace",
+     "text": "Say \"ICM this\", \"structure this for agents\" or \"build me a workspace for X\"."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "build me a workspace for X (swap X for a process you run often)"
+   },
+   "watch": [
+    "Restructure mode moves your existing files. It proposes a migration map for approval first, so read the map before you say yes.",
+    "The optional Python scripts get copied into a workspace's `_tools/` folder. An agent without a shell can skip them."
+   ],
+   "sources": [
+    "https://github.com/RinDig/icm-architect",
+    "https://raw.githubusercontent.com/RinDig/icm-architect/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Basalt",
+   "repo": "github.com/jesdga95/basalt",
+   "stars": "3.7k",
+   "level": "Advanced",
+   "cost": "Free and open source (MIT). Models are under the licences on their own cards.",
+   "works_with": "NVIDIA Blackwell GPUs on Linux and Windows x64, DGX Spark (GB10); clients that speak the OpenAI or Anthropic API",
+   "short": "A local LLM inference engine for NVIDIA Blackwell GPUs that keeps mixture-of-experts weights that don't fit in VRAM in system RAM.",
+   "what": "Basalt runs large language models on your own Blackwell GPU, with what does not fit in VRAM (the experts of a mixture-of-experts model) held in system RAM, and optionally across more GPUs. It supports Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash, Qwen3.8-27B, Qwen4-35B-A3B, Qwen3.6-35B-A3B, Hy4-flash, Inkling 2 Mini, ERNIE-5.5-Flash, Gemma 4 and GLM-5.3-Flash. The server speaks the OpenAI and Anthropic APIs and has a web UI.",
+   "who": "People with an NVIDIA Blackwell GPU or a DGX Spark who want to run big open models locally. If your GPU is not Blackwell, it won't run.",
+   "needs": [
+    "An NVIDIA Blackwell GPU (compute capability 12.0), or a DGX Spark or other GB10 machine (12.1)",
+    "Linux x86-64 with AVX2, or Windows 10 1903+ x64",
+    "CUDA 13",
+    "CMake 3.24+, Ninja, GCC 13+ on Linux, and Python 3.12+",
+    "Enough system RAM for the experts that do not fit in VRAM",
+    "The Hugging Face CLI (`hf`) to download a model pack"
+   ],
+   "steps": [
+    {
+     "title": "Build from source and download a model",
+     "text": "`-DBASALT_MODELS` is required: `all`, or the ids of the models you want. On Windows, build from an x64 VS 2022 prompt.",
+     "code": "git clone https://github.com/jesdga95/basalt && cd basalt\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBASALT_MODELS=all\ncmake --build build\npip install -r requirements.txt\nhf download jesdga/Qwen3.8-Flash-Next-Basalt Qwen3.8-FN-NVFP4-DQ6_K.basalt --local-dir models"
+    },
+    {
+     "title": "Or grab a prebuilt release",
+     "text": "Prebuilt Linux (x64 and Arm64) and Windows archives are on the releases page. The Linux ones need glibc 2.38, so they don't run on Ubuntu 22.04. Build from source there instead."
+    },
+    {
+     "title": "Write the config",
+     "text": "Save this as `basalt_config.json`. The example uses two GPUs (`\"gpu\": \"0,1\"`).",
+     "code": "{\n  \"version\": 2,\n  \"models\": [{ \"model\": \"models/Qwen3.8-FN-NVFP4-DQ6_K.basalt\", \"gpu\": \"0,1\", \"gpu-mode\": \"peer\", \"kv\": \"int8\" }],\n  \"engine\": { \"resident-experts\": true },\n  \"server\": { \"port\": 8080 }\n}"
+    },
+    {
+     "title": "Start the server",
+     "text": "It listens on 127.0.0.1.",
+     "code": "bin/basalt serve --config basalt_config.json"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal",
+    "text": "Run `bin/basalt serve --config basalt_config.json` and point an OpenAI or Anthropic API client at port 8080."
+   },
+   "watch": [
+    "Blackwell only. The README lists compute capability 12.0, or 12.1 on GB10 and RTX Spark machines.",
+    "Video input works on Qwen4-35B-A3B, Qwen3.8-Flash-Next and Qwen3.8-27B and needs `--vision` and FFmpeg.",
+    "Each model is under the licence on its own card."
+   ],
+   "sources": [
+    "https://github.com/jesdga95/basalt",
+    "https://raw.githubusercontent.com/jesdga95/basalt/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "ibelick skills",
+   "repo": "github.com/ibelick/skills",
+   "stars": "2.1k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Agents the skills CLI supports",
+   "short": "A set of 14 AI skills for UI work: taste boards, device frames, product films, accessibility and metadata fixes, and UI audits.",
+   "what": "A collection of AI skills for designing and polishing interfaces with an agent. It includes `baseline-ui` for spacing and typography, `fixing-accessibility`, `fixing-metadata`, `fixing-motion-performance` and `improve-ui` for audits. Others make media: `filming-software` for product films, `photographing-software` and `device-frames` for screenshots on device hardware, and `session-reels` for reels of past agent sessions.",
+   "who": "Front-end developers and designers who build UI with a coding agent. If you don't touch interfaces, skip it.",
+   "needs": [
+    "Node.js for `npx`"
+   ],
+   "steps": [
+    {
+     "title": "Install the skills",
+     "code": "npx skills add ibelick/skills"
+    },
+    {
+     "title": "Or install from a local checkout",
+     "text": "Run `npx skills add .` in the repo root."
+    },
+    {
+     "title": "Pick the right skill",
+     "text": "`ui-skills-root` finds the smallest useful set of UI skills for a task. You can also browse them on UI Skills."
+    }
+   ],
+   "try": {
+    "label": "A first prompt",
+    "where": "Your coding agent",
+    "text": "Use baseline-ui to clean up the spacing, hierarchy and typography on this page."
+   },
+   "watch": [
+    "The README lists what each skill does and nothing about costs, permissions or data. Read a skill's SKILL.md before you use it."
+   ],
+   "sources": [
+    "https://github.com/ibelick/skills",
+    "https://raw.githubusercontent.com/ibelick/skills/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "mcp-for-blender-pro",
+   "repo": "github.com/okimesem1983/blender-ai-mcp-addon",
+   "stars": "1.6k",
+   "level": "Intermediate",
+   "cost": "Free and open source (MIT). The README does not state model costs.",
+   "works_with": "Blender 4.2+ on Windows x64; OpenAI, Anthropic, Google Gemini, OpenRouter, OpenCode Zen, Ollama and custom APIs",
+   "short": "A Blender add-on with an AI chat window and a built-in MCP server that can inspect your scene, build objects and set materials.",
+   "what": "The add-on puts an AI assistant inside Blender, with a Studio companion window for chat, scene objects, viewport snapshots, approvals and a task board. It has 21 scene tools for creating, inspecting and editing objects, taking viewport screenshots, running Python, searching assets and exporting. You can use one model, or a team chain where a manager splits the task, workers do it and reviewers check it.",
+   "who": "Blender artists who want faster iteration, technical artists automating repetitive scene work, and developers connecting AI tools to Blender. The release bundle is Windows x64 only.",
+   "needs": [
+    "Windows x64",
+    "Blender 4.2 or later",
+    "An account or API key for a supported provider, or a local Ollama model",
+    "Keys for asset services where required"
+   ],
+   "steps": [
+    {
+     "title": "Download the add-on",
+     "text": "Get `mcp-for-blender-pro.zip` from the latest release."
+    },
+    {
+     "title": "Install it in Blender",
+     "text": "Open Edit → Preferences → Get Extensions → menu → Install from Disk, select the ZIP and enable mcp-for-blender-pro."
+    },
+    {
+     "title": "Open the panel",
+     "text": "Go to 3D Viewport → N → MCP Pro. Choose a provider, add your connection details and pick a model. Use one with tool-calling support."
+    },
+    {
+     "title": "Start chatting",
+     "text": "Send a message in Blender or click Open Studio Window. Keep Blender open while you use Studio or an external client."
+    },
+    {
+     "title": "Optional: connect an MCP client",
+     "text": "Launch OpenCode Portable from the sidebar, or connect another client that supports authenticated Streamable HTTP MCP to the local endpoint."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "The MCP Pro panel in Blender",
+    "text": "Inspect this scene and explain its object structure before making any changes."
+   },
+   "watch": [
+    "One of the tools is `execute_code`, which runs Python in Blender. The README says its Python validation is not a security sandbox.",
+    "Your connection credentials are stored in your Blender user settings.",
+    "Built-in chat has approvals and named undo steps. External MCP clients use their own approval rules.",
+    "Assets from Poly Haven, Sketchfab and Poly Pizza come under their own licences."
+   ],
+   "sources": [
+    "https://github.com/okimesem1983/blender-ai-mcp-addon",
+    "https://raw.githubusercontent.com/okimesem1983/blender-ai-mcp-addon/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Game-Anything",
+   "repo": "github.com/HKUDS/Game-Anything",
+   "stars": "1.4k",
+   "level": "Intermediate",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Codex, Claude Code, WorkBuddy, Gemini CLI, Cursor, OpenCode, GitHub Copilot",
+   "short": "Describe something you want to learn and your coding agent turns it into a browser game whose rules teach it.",
+   "what": "Game-Anything is a harness for AI coding tools: skills, a `ga` CLI, templates and style packs. You say what you want to learn, the agent asks one round of questions and builds a browser game, and you play and revise it over a few rounds. `ga verify` runs six checks, including whether the domain's rules decide the outcomes. Every game also works as a training environment for reinforcement learning agents, and 16 launch games are on GameHub.",
+   "who": "People who want to learn a topic by building and playing a game with their coding agent, and RL researchers who want small rule-based environments. If you just want to play, open the games on GameHub instead.",
+   "needs": [
+    "Node.js 20.10 or later",
+    "Git",
+    "A supported coding agent",
+    "Python 3.10 or later for the Python agent client"
+   ],
+   "steps": [
+    {
+     "title": "Install from source",
+     "code": "git clone https://github.com/HKUDS/Game-Anything.git game-anything\ncd game-anything\nnpm install\nnode harness/cli/ga.mjs --help"
+    },
+    {
+     "title": "Install into a workspace",
+     "text": "From the checkout root. This is the Claude Code block. Swap `--claude` for `--codex`, `--workbuddy`, `--gemini`, `--cursor`, `--opencode` or `--copilot`. To reuse a workspace, set `workspace` to its path.",
+     "code": "workspace=$(mktemp -d)\nbash scripts/install.sh \"$workspace\" --claude\ncd \"$workspace\""
+    },
+    {
+     "title": "Make your first build",
+     "text": "In the installed workspace, start from the room-management template.",
+     "code": "npx --no-install ga init first-game \\\n  --id first-game --title \"First Game\" \\\n  --template room-management"
+    },
+    {
+     "title": "Play it",
+     "text": "Open the address it prints. Add `?lang=en` or `?lang=zh-CN` to switch languages.",
+     "code": "npx --no-install ga serve first-game"
+    },
+    {
+     "title": "Make your own game",
+     "text": "Open the workspace in your agent and say \"Use `ga-start` to make a game about …\". In OpenCode, start the prompt with `/game-anything`."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent, in the installed workspace",
+    "text": "Make a game where a warehouse robot sorts crates. Every weighing drains its battery, so let me pick the sorting algorithm that suits each truck."
+   },
+   "watch": [
+    "The installer is a bash script that writes the `ga` CLI and the skills into the workspace. Read it before you run it.",
+    "Automated browser checks need Chromium, installed with `npx --no-install playwright install chromium`.",
+    "`ga publish` registers a verified game for the public catalogue. The catalogue requires both English and Simplified Chinese."
+   ],
+   "sources": [
+    "https://github.com/HKUDS/Game-Anything",
+    "https://raw.githubusercontent.com/HKUDS/Game-Anything/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "ego-browser",
+   "repo": "github.com/citrolabs/ego-lite",
+   "stars": "26.3k",
+   "level": "Beginner",
+   "cost": "Free. The repo is MIT and the ego lite browser is a separate free download.",
+   "works_with": "Claude Code, Codex, Cursor or a custom agent CLI; macOS and Windows",
+   "short": "Lets your agent open websites, fill forms, click, take screenshots and pull page data in its own space inside the ego lite browser.",
+   "what": "The skill connects your agent to ego lite, a Chromium browser built for people and agents to share. Each agent works in its own Space inside the browser while you keep browsing in yours. The agent writes JavaScript that calls tools such as snapshot, fill, click, wait, navigate and capture, and `ego-browser` runs it on the page in one pass. The skill itself tells the agent to run `ego-browser skill` and follow the guide it prints.",
+   "who": "People who want their agent to do web tasks with their real logins, and developers doing web app testing and QA. Linux users have to wait: it runs on macOS and Windows only.",
+   "needs": [
+    "macOS or Windows",
+    "The ego lite app (the skill walks you through installing it)",
+    "Node.js for `npx`"
+   ],
+   "steps": [
+    {
+     "title": "Add the skill",
+     "text": "The first time your agent runs a browser task, it walks you through installing the ego lite app.",
+     "code": "npx skills add citrolabs/ego-lite"
+    },
+    {
+     "title": "Or download the app",
+     "text": "Download the macOS (Apple Silicon or Intel) or Windows build from the README and open it to install. The app adds the `ego-browser` skill to every agent's skills directory on your machine."
+    },
+    {
+     "title": "Answer the first-launch question",
+     "text": "ego lite asks whether to migrate your Chrome data. Yes means your agent gets your existing logins, cookies, extensions and bookmarks."
+    },
+    {
+     "title": "Run a task",
+     "text": "In your agent CLI, type `/ego-browser` and a space, then describe what you want."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your agent CLI",
+    "text": "ego-browser follow @ego_agent on x.com for me"
+   },
+   "watch": [
+    "Your agent can act on sites where you are signed in. If you migrate your Chrome data, that includes all your logins and cookies.",
+    "Browsing data stays on your device. The README says ego lite collects simple product signals, such as whether it is your default browser.",
+    "Some cookie, cache and storage clears reach the whole browser profile. The skill has a reference page to read first.",
+    "No Linux build yet."
+   ],
+   "sources": [
+    "https://github.com/citrolabs/ego-lite/tree/main/plugins/ego/skills/ego-browser",
+    "https://raw.githubusercontent.com/citrolabs/ego-lite/main/plugins/ego/skills/ego-browser/SKILL.md",
+    "https://raw.githubusercontent.com/citrolabs/ego-lite/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "treg",
+   "repo": "github.com/superdesigndev/treg",
+   "stars": "10.2k",
+   "level": "Intermediate",
+   "cost": "Pay per call from a prepaid team balance, priced from a cent. New verified accounts get $1.00 free once. Calls on your own keys are not metered.",
+   "works_with": "GitHub Copilot, Claude Code, Hermes, MiniMax and other agents; any MCP client",
+   "short": "Gives your agent one token for a catalog of paid APIs: SEO and backlinks, social trends, company enrichment, ad libraries, media generation.",
+   "what": "treg is a tool registry, like OpenRouter for agent tools. Your agent searches the catalog by the job it needs done, reads the price and calls the tool, and treg injects the credential on its server so the agent never holds a key. Calls use your own registered key first, then a free public route if one exists, then treg's key billed to your balance. Teams can also share their own APIs, CLIs and skills.",
+   "who": "People whose agent needs SEO, social, enrichment or ad data from services they don't subscribe to. If free web search is all you need, you can skip it.",
+   "needs": [
+    "A treg account (sign in with GitHub or an email code)",
+    "A prepaid balance for paid calls",
+    "GitHub Copilot, Claude Code or another agent that takes plugins, skills or MCP"
+   ],
+   "steps": [
+    {
+     "title": "Install the CLI and sign in",
+     "text": "The script also points the CLI at the registry. Read it before you run it.",
+     "code": "curl -fsSL https://treg.to/install.sh | sh\ntreg login"
+    },
+    {
+     "title": "Try a call",
+     "text": "Search by what you want done, call a tool, then check what it cost. `treg onboard` gives a guided walkthrough.",
+     "code": "treg catalog search \"backlinks for a domain\"\ntreg call tikhub.tiktok.user.profile --query uniqueId=tiktok\ntreg balance"
+    },
+    {
+     "title": "Or add it to Claude Code",
+     "text": "Then run `/mcp`, pick treg and sign in.",
+     "code": "/plugin marketplace add superdesigndev/treg\n/plugin install treg@treg"
+    },
+    {
+     "title": "Or add the skill to another agent",
+     "code": "npx skills add superdesigndev/treg -s treg"
+    },
+    {
+     "title": "GitHub Copilot",
+     "text": "The skill connects to treg's MCP server at `https://treg.to/mcp/`. If the tools are missing, connect treg in Copilot's MCP settings and finish the browser sign-in. Workflow skills come from `copilot plugin marketplace add superdesigndev/treg`."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal",
+    "text": "treg catalog search \"backlinks for a domain\""
+   },
+   "watch": [
+    "Paid calls draw on your balance. An endpoint with no published price is refused, and running out returns an error with a top-up link.",
+    "If your own key fails, treg retries once on its own key and bills your balance. A team can turn that off.",
+    "Keys your team registers are held on treg's server, and every call goes through treg.to.",
+    "The install script is piped straight into a shell. Read it first.",
+    "The catalog includes people enrichment, such as finding someone's work email. Check the privacy rules where you work before you use it."
+   ],
+   "sources": [
+    "https://github.com/superdesigndev/treg/tree/main/plugins/copilot/skills/treg",
+    "https://raw.githubusercontent.com/superdesigndev/treg/main/plugins/copilot/skills/treg/SKILL.md",
+    "https://raw.githubusercontent.com/superdesigndev/treg/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Skill",
+   "name": "spreecommerce",
+   "repo": "github.com/spree/spree",
+   "stars": "15.9k",
+   "level": "Intermediate",
+   "cost": "Free and open source (BSD 3-Clause core; newer packages MIT). Multi-tenant SaaS needs the paid Enterprise Edition.",
+   "works_with": "Claude Code, Codex, Cursor, Copilot, VS Code and other agents; Claude, ChatGPT or any MCP client for running a store",
+   "short": "Teaches your agent to build, customize and run a Spree 6 store: APIs, SDKs, storefront, checkout, products, orders and stock.",
+   "what": "The skill is Spree's own guide for agents. It explains that Spree 6 is headless and very different from Spree 4 and 5, then covers the Spree CLI, the Store, Admin and Seller APIs and their keys, conventions such as prefixed IDs and money as decimal strings, and common tasks. It also points to the fuller set of 39 agent skills and the docs MCP server, and explains the Admin MCP server every store hosts.",
+   "who": "Developers building or running a Spree store with an agent, and store staff who want to manage the back office from chat. If you are not on Spree, skip it.",
+   "needs": [
+    "Node.js 24+, Git and Docker for a local project",
+    "Or a free hosted sandbox to explore the Admin API"
+   ],
+   "steps": [
+    {
+     "title": "Start a project",
+     "text": "No admin account exists at first. The first `spree dev` opens a setup link.",
+     "code": "npx create-spree-app@latest my-store\ncd my-store\nspree dev"
+    },
+    {
+     "title": "Add the agent setup",
+     "text": "Installs the agent skills and connects the docs MCP server for Claude Code, Cursor and VS Code. New projects offer it during setup.",
+     "code": "spree add ai"
+    },
+    {
+     "title": "Outside a scaffolded project",
+     "code": "npx skills add spree/agent-skills"
+    },
+    {
+     "title": "Or use the Claude Code plugin",
+     "text": "It adds `/spree:doctor`, `/spree:audit-upgrade` and hooks that block destructive database commands and flag hardcoded secrets. Use the plugin or the skills install, not both.",
+     "code": "/plugin marketplace add spree/agent-skills\n/plugin install spree@spree"
+    },
+    {
+     "title": "Let an assistant run the store",
+     "text": "Register the assistant under Settings → AI Agents, then paste your store's `/api/v3/admin/mcp` address into your MCP client. A person signs in and approves what it may do."
+    }
+   ],
+   "try": {
+    "label": "From the SKILL.md",
+    "where": "Your terminal, in a Spree project",
+    "text": "spree api get /products -q status_eq=active --limit 10"
+   },
+   "watch": [
+    "`spree add ai` writes `.agents/skills/`, `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json` into your project.",
+    "An assistant on the Admin MCP server acts as the person who connected it and can write, cancel orders and capture payments. Each write asks the client to confirm. Revoke access under Settings → AI Agents.",
+    "`spree api` creates a read-only key on first use. Writes need a secret key you create, and a secret key must never go in client-side code.",
+    "Most Spree code and tutorials online are for Spree 4 or 5 and don't work on Spree 6."
+   ],
+   "sources": [
+    "https://github.com/spree/spree/tree/main/docs",
+    "https://raw.githubusercontent.com/spree/spree/main/docs/skill.md",
+    "https://raw.githubusercontent.com/spree/spree/HEAD/README.md"
+   ]
+  }
+ ]
+}
