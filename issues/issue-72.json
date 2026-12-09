@@ -1,0 +1,287 @@
+{
+ "issue": 72,
+ "date": "9 Dec 2026",
+ "checked": "9 Dec 2026",
+ "blurb": "Every repo from the 9 December issue, with what each does and the setup steps from its own README.",
+ "intro": "Issue #72 had five repos and no skills, and this page covers all five. Two are for security people: a reverse engineering engine your agent can call, and detection rules for attacks run by AI agents. The rest are a Windows compatibility layer for an Xbox Series game you own, a quant trading course built around Claude and a large AI engineering course. If you just want to learn, start with AI Engineering from Scratch. One command turns your coding agent into its tutor.",
+ "items": [
+  {
+   "kind": "Repo",
+   "name": "Zword",
+   "repo": "github.com/sai2fast/zword",
+   "stars": "1.6k",
+   "level": "Advanced",
+   "cost": "Free and open source (Apache 2.0)",
+   "works_with": "Claude Code, Claude Desktop, Cursor and other MCP clients, plus a terminal CLI",
+   "short": "A reverse engineering engine that decompiles whole binaries to typed C and lets your agent ask about functions, callers and strings.",
+   "what": "Zword reads executables, libraries, firmware and app packages, finds their functions, follows references and decompiles machine code to typed C. It ships as two binaries: `zword` for the terminal and `zword-mcp`, an MCP server many agents can share. Every answer says what was read from the file and what was inferred, and each function is marked `complete` or `partial`.",
+   "who": "Reverse engineers, malware analysts and security researchers who want an agent to do first-pass triage on a binary. It reads ELF, PE, Mach-O, Apple firmware, APKs, .NET, Java and WebAssembly. If you never open binaries, skip it.",
+   "needs": [
+    "Linux, macOS or Windows on x86-64 or ARM64",
+    "An MCP client such as Claude Code, Claude Desktop or Cursor if you want to use it from an agent",
+    "Rust 1.98 or newer only if you build from source (on Windows, the Visual Studio C++ Build Tools or MinGW-w64)"
+   ],
+   "steps": [
+    {
+     "title": "Download a prebuilt package",
+     "text": "Pick the archive for your system from the releases (the README links to docs/install.md to verify it), extract it and put the folder on your `PATH`. The archive holds `zword`, `zword-mcp` and the guides."
+    },
+    {
+     "title": "Register it with your agents",
+     "text": "This finds the MCP clients on your machine, creates `~/zword/store` and `~/zword/samples`, and registers Zword with each client. Add `--print` to preview the changes first.",
+     "code": "zword-mcp setup"
+    },
+    {
+     "title": "Or build from source",
+     "text": "From a clone of the repo, then run `zword-mcp setup`.",
+     "code": "cargo install --locked --path . --bin zword --bin zword-mcp"
+    },
+    {
+     "title": "Or add it to Claude Code by hand",
+     "code": "claude mcp add zword -- /abs/path/zword-mcp --store /abs/path/zword-store --import-root /abs/path/samples"
+    },
+    {
+     "title": "Use it from the terminal",
+     "text": "Zword keeps its analysis in `./.zword` and reuses it. `zword --help` lists every command.",
+     "code": "zword decompile ./app parse_header --text     # what does it do?"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "What does the function that calls `CreateFileW` in app.exe do?"
+   },
+   "watch": [
+    "`zword-mcp setup` edits your MCP clients' config files. It backs up any file it changes, never overwrites an existing entry without `--force` and never touches the network.",
+    "The speed and quality numbers in the README (for example 39 times faster than Ghidra 12.2) are the project's own benchmarks, measured on a release-candidate build."
+   ],
+   "sources": [
+    "https://github.com/sai2fast/zword",
+    "https://raw.githubusercontent.com/sai2fast/zword/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Agentic Attack Detections",
+   "repo": "github.com/ThreatDefence/agentic-attack-detections",
+   "stars": "1.7k",
+   "level": "Advanced",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Microsoft Sentinel, Defender XDR, Splunk, Elastic, Suricata, Zeek, YARA, Sigma, Wazuh, Security Onion, Amazon CloudWatch and Cloudflare, AWS or Azure WAF",
+   "short": "Detection rules, hunting queries and indicators for attacks run by AI agent frameworks such as PentAGI, HexStrike and Strix.",
+   "what": "A library of detection content for security teams, aimed at tools that hand an intrusion to AI agents. Each framework folder is built from a review of the framework's source code and public reporting. There are also rules for AI agent behavior in general, decoys an attacking agent would take, a CSV of more than 1,800 sourced indicators and feeds built from it.",
+   "who": "Security operations and detection engineers who run a SIEM, an IDS or a WAF and want to load the rules into it. If you don't run any of those, there's nothing here to install.",
+   "needs": [
+    "Git",
+    "Suricata for the one-minute test",
+    "Access to the security tool you want to load the rules into"
+   ],
+   "steps": [
+    {
+     "title": "Get the repo",
+     "code": "git clone https://github.com/ThreatDefence/agentic-attack-detections"
+    },
+    {
+     "title": "Run the sample test",
+     "text": "From inside the folder, make an `out` folder with `mkdir -p out`, then run the ARTEX rules over the sample capture and read `out/fast.log`.",
+     "code": "suricata -r frameworks/artex/tests/artex-sample.pcap -S frameworks/artex/suricata/artex.rules -l out -k none"
+    },
+    {
+     "title": "Load it into Sentinel",
+     "text": "The Deploy to Azure button in the README creates every analytics rule (disabled until you enable them), the hunting queries and the `AGENTIC_IOCs` watchlist. Give it your workspace name."
+    },
+    {
+     "title": "Or Splunk or Elastic",
+     "text": "Splunk: install `agentic-attack-detections-splunk.tgz` from the latest release (Apps > Install app from file) and point the `aad_indexes` macro at your indexes. Elastic: import `agentic-attack-detections.ndjson` through Security > Rules > Import and point the index patterns at your own data before you enable the rules."
+    },
+    {
+     "title": "Or Zeek",
+     "text": "Then set `server_nets` to your server ranges.",
+     "code": "zkg install https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your terminal",
+    "text": "Run the sample capture through Suricata and look for alerts like `TD ARTEX user agent artex-<role>/1.0` in `out/fast.log`."
+   },
+   "watch": [
+    "The rules are written to alert and most have not run on production traffic. Run them in alert mode first.",
+    "Addresses from cloud and VPS providers get reassigned. The README says to check before you block.",
+    "Legitimate testers use these frameworks too, so a drop rule can block your own penetration test.",
+    "The README calls a match a lead to follow up. No match doesn't prove you weren't compromised."
+   ],
+   "sources": [
+    "https://github.com/ThreatDefence/agentic-attack-detections",
+    "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "LarpCity (larp)",
+   "repo": "github.com/larpcity/larp",
+   "stars": "12.9k",
+   "level": "Intermediate",
+   "cost": "Free and open source (GPL-3.0-or-later). You need your own copy of the game.",
+   "works_with": "Windows with NVIDIA GPUs, AMD Radeon on a pre-release build, Linux through Proton",
+   "short": "A compatibility layer that runs an Xbox Series title natively on Windows from game files you supply yourself.",
+   "what": "LarpCity is a modified version of VIctory, a D3D12 compatibility layer that runs an Xbox Series game on Windows. The repo has no game files, code or assets. It adds mouse and keyboard, DualSense support, DLSS and FSR upscaling, frame generation and an 11-language UI on top of the base.",
+   "who": "PC players who own the game and are comfortable with folder setup, admin PowerShell and GPU settings. If you don't have your own unpacked copy of the game, there's nothing to run.",
+   "needs": [
+    "Your own unpacked copy of the game (the folder with `game_scarlett_master.exe` and `.rpf` files)",
+    "A Windows PC with a dedicated GPU: 8 to 12 GB VRAM for the Series S preset, 16 GB or more for Series X",
+    "Admin PowerShell on NVIDIA cards, to set the shader heap once"
+   ],
+   "steps": [
+    {
+     "title": "Download the FULL zip",
+     "text": "Get the FULL zip from the latest release (AMD Radeon users take the latest `-amd` pre-release) and extract it. It is the complete `Larp\\` folder. The smaller UPDATE zip is only for an existing setup."
+    },
+    {
+     "title": "Point it at your game",
+     "text": "Run `configure.cmd` and select your unpacked game folder."
+    },
+    {
+     "title": "NVIDIA: set the shader heap",
+     "text": "Open Windows PowerShell as Administrator, `cd` into the extracted folder and run this. Use `--mb 1024` on 8 to 10 GB cards.",
+     "code": ".\\bin\\larp.exe nv-profile --mb 2048"
+    },
+    {
+     "title": "Laptops: pick the right GPU",
+     "text": "In Windows Settings > System > Display > Graphics, add `Larp\\bin\\larp.exe` and set it to High Performance."
+    },
+    {
+     "title": "Launch it",
+     "text": "Run `series-s.cmd` (8 to 12 GB VRAM) or `series-x.cmd` (16 GB and up). Input is held until the shader compilation counter at the top reaches 100%."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Admin PowerShell",
+    "text": "If it crashes, run `& \"C:\\path\\to\\Larp\\bin\\larp.exe\" zip-logs` and attach the zip from `Larp\\logs\\` to a GitHub issue."
+   },
+   "watch": [
+    "The project isn't affiliated with or endorsed by the game's developer or publisher.",
+    "The NVIDIA step runs `larp.exe` from an Administrator PowerShell.",
+    "Check the log zip for personal information before you share it. The tool only masks common profile paths.",
+    "The README lists known crash codes and fixes. Several come down to VRAM, so try `series-s.cmd` first on smaller cards."
+   ],
+   "sources": [
+    "https://github.com/larpcity/larp",
+    "https://raw.githubusercontent.com/larpcity/larp/HEAD/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "Awesome Claude Trading",
+   "repo": "github.com/RitOnchain/awesome-claude-trading",
+   "stars": "2.1k",
+   "level": "Beginner",
+   "cost": "Free (code MIT, written content CC BY 4.0)",
+   "works_with": "Claude and Claude Code, Python",
+   "short": "A free course and toolkit for systematic trading: 44 strategies explained, 13 runnable Python backtests and 100 prompts for Claude.",
+   "what": "A course that runs inside GitHub, from \"what is a Sharpe ratio?\" up to designing, testing and running trading strategies. It has a seven-stage learning map with a 30-day plan, 44 strategies from published research written in plain English, and 13 Python backtests that trade on the next bar, charge costs and keep a hold-out. A Claude section covers prompts, Claude Code setup, MCP servers, skills and guardrails.",
+   "who": "Beginners and coders who want to learn quant trading with an AI tutor, and traders who want honest backtests to start from. It's a teaching engine with daily bars and free data, so serious research needs the frameworks it points to.",
+   "needs": [
+    "Python and Git",
+    "Claude or Claude Code if you want the tutor buttons and slash commands"
+   ],
+   "steps": [
+    {
+     "title": "Get the repo",
+     "code": "git clone https://github.com/RitOnchain/awesome-claude-trading"
+    },
+    {
+     "title": "Make a virtual environment",
+     "text": "From inside the folder. On Windows, activate with `.venv\\Scripts\\activate`.",
+     "code": "python -m venv .venv && source .venv/bin/activate   # Windows: .venv\\Scripts\\activate"
+    },
+    {
+     "title": "Install the requirements",
+     "code": "pip install -r code/requirements.txt"
+    },
+    {
+     "title": "Run your first backtest offline",
+     "text": "`--synthetic` uses random data, so a good strategy should not look brilliant. Drop the flag to download real data from Yahoo Finance.",
+     "code": "python code/strategies/time_series_momentum.py --synthetic"
+    },
+    {
+     "title": "Use it with Claude Code",
+     "text": "Open the repo in Claude Code and use the built-in commands: `/learn`, `/explain`, `/backtest`, `/quiz` and `/critique`."
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Claude Code",
+    "text": "/backtest <your idea in one sentence>"
+   },
+   "watch": [
+    "Nothing here is financial advice. The README says trading involves risk of loss and to paper-trade first.",
+    "The backtests use daily bars, close-to-close fills, a simple cost model and free Yahoo data with survivorship bias.",
+    "The Ask Claude and Open in Claude Code buttons open claude.ai with a prompt already filled in. Read it before you press enter.",
+    "It's an unofficial community project, not affiliated with or endorsed by Anthropic."
+   ],
+   "sources": [
+    "https://github.com/RitOnchain/awesome-claude-trading",
+    "https://raw.githubusercontent.com/RitOnchain/awesome-claude-trading/HEAD/README.md",
+    "https://raw.githubusercontent.com/RitOnchain/awesome-claude-trading/HEAD/code/README.md"
+   ]
+  },
+  {
+   "kind": "Repo",
+   "name": "AI Engineering from Scratch",
+   "repo": "github.com/rohitg00/ai-engineering-from-scratch",
+   "stars": "82.7k",
+   "level": "Beginner",
+   "cost": "Free and open source (MIT)",
+   "works_with": "Codex, Claude Code, Cursor and other agents that read SKILL.md, or the website",
+   "short": "A free course with 542 lessons where you build model internals, retrieval pipelines and agents yourself, with your coding agent as tutor.",
+   "what": "A curriculum of 542 lessons in 20 phases, in Python, TypeScript, Rust, Julia and Go. Most lessons have you write a small version of something first, then show where production tools do the same work. You can read it on the website, run the code locally, or install learning skills that turn your coding agent into a tutor with a placement quiz and a saved study plan.",
+   "who": "Anyone who can write some code and wants to understand how AI works under the hood, from math foundations up to agents and MCP. The README estimates about 306 hours from scratch and about 60 for a senior engineer who only wants agent engineering.",
+   "needs": [
+    "Node.js, `npx` and a skill-capable coding agent for the tutor",
+    "`python3` for the runnable labs",
+    "Nothing at all if you read on the website"
+   ],
+   "steps": [
+    {
+     "title": "Install the tutor skills",
+     "text": "Choose the host and scope when the installer asks. No clone needed.",
+     "code": "npx skills add rohitg00/ai-engineering-from-scratch"
+    },
+    {
+     "title": "Start the course",
+     "text": "Use `start-learning` in Codex, `/start-learning` in Claude Code, or ask another host to use the skill by name. A ten-question placement quiz saves your plan to `LEARNING.md`."
+    },
+    {
+     "title": "Or run the code locally",
+     "code": "git clone https://github.com/rohitg00/ai-engineering-from-scratch.git"
+    },
+    {
+     "title": "Check your setup",
+     "text": "From inside the folder. Every failed check tells you why and what to run.",
+     "code": "python3 phases/00-setup-and-tooling/01-dev-environment/code/verify.py --route beginner"
+    },
+    {
+     "title": "Run your first lesson",
+     "text": "A lesson with no dependencies that ends by showing a matrix times a vector is the operation inside a neural network layer.",
+     "code": "python3 phases/01-math-foundations/01-linear-algebra-intuition/code/vectors.py"
+    }
+   ],
+   "try": {
+    "label": "From the README",
+    "where": "Your coding agent",
+    "text": "Use start-learning to begin the course."
+   },
+   "watch": [
+    "The `skills` installer writes into the skills folder for the host and scope you pick, such as `.claude/skills/` or `.cursor/skills/`. Check that your host finds that folder.",
+    "The `learn` skill streams lessons from the repo, so it needs network access while you study.",
+    "There are focused tutors for MCP, Agent Skills and reverse engineering if you don't want the whole course."
+   ],
+   "sources": [
+    "https://github.com/rohitg00/ai-engineering-from-scratch",
+    "https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/HEAD/README.md"
+   ]
+  }
+ ]
+}
